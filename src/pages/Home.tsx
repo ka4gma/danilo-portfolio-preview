@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Collage, Torn, Wordmark, type PieceSpec } from '../components/pieces'
-import { BIO_EN, findCover, HANDLE, POSTER, PROJECTS, type Picture } from '../data'
+import { Records } from '../components/Records'
+import { BIO_EN, HANDLE, MERCH, POSTER, PROJECTS } from '../data'
 import { useIsMobile, useTitle } from '../hooks'
 
 const DESKTOP: PieceSpec[] = [
@@ -18,24 +19,17 @@ const MOBILE: PieceSpec[] = [
   { kind: 'tape', tape: 'red', x: 36, y: 52, w: 72, r: -36 },
 ]
 
-/** [phone, desktop] widths of the four highlight slots, for picking image files */
+/** [phone, desktop] widths of the highlight slots, for picking image files */
 const SLOTS = [
   ['calc(100vw - 32px)', 'min(45vw, 648px)'],
   ['76vw', 'min(40vw, 576px)'],
-  ['84vw', 'min(34vw, 480px)'],
-  ['80vw', 'min(47vw, 672px)'],
+  ['84vw', 'min(40vw, 576px)'],
 ]
 
-const highlight = (slug: string) => {
-  const cover = findCover(slug)
-  return { to: `/work/album-covers?piece=${slug}`, title: cover.band, release: cover.title, detail: `Album cover redesign · ${cover.genre}`, image: cover.image }
-}
-
-const HIGHLIGHTS: { to: string; title: string; release?: string; detail: string; image: Picture }[] = [
+/* album covers have their own showcase above */
+const HIGHLIGHTS = [
   { to: '/work/metal-punk-madness-4', title: PROJECTS[1].title, detail: 'Event poster', image: POSTER.image },
-  highlight('facada'),
-  highlight('garage-fuzz'),
-  highlight('surra'),
+  ...MERCH.map((item) => ({ to: `/work/${item.slug}`, title: item.title, detail: item.piece, image: item.shots[0].image })),
 ]
 
 export function Home() {
@@ -44,7 +38,7 @@ export function Home() {
   return (
     <div className="home grain">
       <section className="hero wrap">
-        <h1 data-home-wordmark>
+        <h1>
           <Wordmark stacked={mobile} />
         </h1>
         <div className="hero__info">
@@ -68,6 +62,8 @@ export function Home() {
         <Torn side="bottom" seed={47} />
       </section>
 
+      <Records />
+
       <section className="selected wrap" aria-labelledby="selected">
         <h2 id="selected">Selected work</h2>
         <ul className="selected__list">
@@ -76,7 +72,6 @@ export function Home() {
               <Link to={item.to}>
                 <img {...item.image} sizes={`(max-width: 899px) ${SLOTS[index][0]}, ${SLOTS[index][1]}`} alt="" loading="lazy" />
                 <span className="feature__title">{item.title}</span>
-                {item.release && <span className="feature__release">{item.release}</span>}
                 <span className="feature__area">{item.detail}</span>
               </Link>
             </li>

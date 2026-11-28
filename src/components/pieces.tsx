@@ -106,7 +106,7 @@ function tornPath(width: number, height: number, seed: number, amplitude: number
   return `M0 ${base} L${points.join(' L')} L${width} ${base} Z`
 }
 
-export function Torn({ side, seed = 31, tone = 'cream' }: { side: 'top' | 'bottom'; seed?: number; tone?: 'cream' | 'green' }) {
+export function Torn({ side, seed = 31, tone = 'cream' }: { side: 'top' | 'bottom'; seed?: number; tone?: 'cream' | 'green' | 'black' }) {
   const width = 1440
   const height = 26
   return (
