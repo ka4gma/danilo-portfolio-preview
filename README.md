@@ -1,6 +1,6 @@
 # Danilo Ferreira — portfolio preview
 
-Navigable preview of a portfolio redesign, with album cover redesigns and an event poster supplied by the designer. Some project details are still pending confirmation. The pages are marked `noindex`.
+Navigable preview of a portfolio redesign, with album cover redesigns, an event poster and merch supplied by the designer. Some project details are still pending confirmation. The pages are marked `noindex`.
 
 React, TypeScript and Vite, published with GitHub Pages from the `preview` branch.
 

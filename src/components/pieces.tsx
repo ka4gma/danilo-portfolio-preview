@@ -29,7 +29,13 @@ export interface PieceSpec {
 }
 
 /** A collage layer placed in percentages of a stage, so it scales with it. */
-export function Piece({ spec, stage }: { spec: PieceSpec; stage: [number, number] }) {
+export interface Loading {
+  /** CSS length of the stage on screen, used to pick an image size */
+  box: string
+  lazy?: boolean
+}
+
+export function Piece({ spec, stage, box, lazy }: { spec: PieceSpec; stage: [number, number] } & Loading) {
   const [stageW, stageH] = stage
   const image = spec.kind === 'work' ? workImage(spec.work!) : null
   const ratio = image ? image.height / image.width : spec.kind === 'tape' ? 44 / 220 : ART_SIZE[spec.kind as keyof typeof ART_SIZE][1] / ART_SIZE[spec.kind as keyof typeof ART_SIZE][0]
@@ -54,14 +60,29 @@ export function Piece({ spec, stage }: { spec: PieceSpec; stage: [number, number
   } as CSSProperties
 
   if (spec.kind === 'tape') return <span className={`piece tape tape--${spec.tape ?? 'red'}`} style={style} />
-  return <img className="piece" style={style} src={image ? image.src : art(`zine-${spec.kind}`)} alt="" draggable={false} />
+  // blurred background layers can use a smaller file
+  const share = (spec.w / stageW) * (spec.blur ? 0.5 : 1)
+  return (
+    <img
+      className="piece"
+      style={style}
+      src={image ? image.src : art(`zine-${spec.kind}`)}
+      srcSet={image?.srcSet}
+      sizes={image ? `calc(${box} * ${share.toFixed(3)})` : undefined}
+      loading={lazy ? 'lazy' : 'eager'}
+      decoding="async"
+      fetchPriority="low"
+      alt=""
+      draggable={false}
+    />
+  )
 }
 
-export function Collage({ pieces, stage, className = '' }: { pieces: PieceSpec[]; stage: [number, number]; className?: string }) {
+export function Collage({ pieces, stage, box, className = '' }: { pieces: PieceSpec[]; stage: [number, number]; box: string; className?: string }) {
   return (
     <div className={`collage ${className}`} style={{ aspectRatio: `${stage[0]} / ${stage[1]}` }} aria-hidden="true">
       {pieces.map((spec, index) => (
-        <Piece key={index} spec={spec} stage={stage} />
+        <Piece key={index} spec={spec} stage={stage} box={box} lazy />
       ))}
     </div>
   )

@@ -37,7 +37,7 @@ export function About() {
             See the work
           </Link>
         </div>
-        <Collage className="about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [358, 520] : [552, 780]} />
+        <Collage className="about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [358, 520] : [552, 780]} box={mobile ? 'min(92vw, 460px)' : 'min(38vw, 552px)'} />
       </section>
 
       <section className="paper about__areas">

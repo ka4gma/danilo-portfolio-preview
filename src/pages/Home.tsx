@@ -18,6 +18,14 @@ const MOBILE: PieceSpec[] = [
   { kind: 'tape', tape: 'red', x: 36, y: 52, w: 72, r: -36 },
 ]
 
+/** [phone, desktop] widths of the four highlight slots, for picking image files */
+const SLOTS = [
+  ['calc(100vw - 32px)', 'min(45vw, 648px)'],
+  ['76vw', 'min(40vw, 576px)'],
+  ['84vw', 'min(34vw, 480px)'],
+  ['80vw', 'min(47vw, 672px)'],
+]
+
 const highlight = (slug: string) => {
   const cover = findCover(slug)
   return { to: `/work/album-covers?piece=${slug}`, title: cover.band, release: cover.title, detail: `Album cover redesign · ${cover.genre}`, image: cover.image }
@@ -55,7 +63,7 @@ export function Home() {
               <p key={text}>{text}</p>
             ))}
           </div>
-          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 340] : [780, 520]} />
+          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 340] : [780, 520]} box={mobile ? 'min(92vw, 460px)' : 'min(52vw, 760px)'} />
         </div>
         <Torn side="bottom" seed={47} />
       </section>
@@ -66,7 +74,7 @@ export function Home() {
           {HIGHLIGHTS.map((item, index) => (
             <li key={item.to} className={`feature feature--${index + 1}`}>
               <Link to={item.to}>
-                <img {...item.image} sizes="(max-width: 899px) 100vw, 50vw" alt="" loading="lazy" />
+                <img {...item.image} sizes={`(max-width: 899px) ${SLOTS[index][0]}, ${SLOTS[index][1]}`} alt="" loading="lazy" />
                 <span className="feature__title">{item.title}</span>
                 {item.release && <span className="feature__release">{item.release}</span>}
                 <span className="feature__area">{item.detail}</span>

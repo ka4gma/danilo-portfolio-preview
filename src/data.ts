@@ -9,12 +9,16 @@ export interface Picture {
   height: number
 }
 
-const picture = (path: string, widths: [number, number], ratio: number): Picture => ({
-  src: asset(`work/${path}-${widths[0]}.webp`),
-  srcSet: widths.map((w) => `${asset(`work/${path}-${w}.webp`)} ${w}w`).join(', '),
-  width: widths[1],
-  height: Math.round(widths[1] * ratio),
-})
+/** `widths` ascend; the browser picks one from `sizes`, and the smallest is the fallback. */
+const picture = (path: string, widths: number[], ratio: number): Picture => {
+  const largest = widths[widths.length - 1]
+  return {
+    src: asset(`work/${path}-${widths[0]}.webp`),
+    srcSet: widths.map((w) => `${asset(`work/${path}-${w}.webp`)} ${w}w`).join(', '),
+    width: largest,
+    height: Math.round(largest * ratio),
+  }
+}
 
 /**
  * Band names and genres as written in the designer's AlbumCovers.pdf.
@@ -54,7 +58,7 @@ export const COVERS = (
   band: band as string,
   genre: genre as string,
   title: title as string,
-  image: picture(`covers/${slug}`, [640, 1280], 1),
+  image: picture(`covers/${slug}`, [360, 540, 800, 1280], 1),
   alt: title ? `Album cover redesign for ${band}, ${title}` : `Album cover redesign for ${band}`,
 }))
 
@@ -63,24 +67,84 @@ export type Cover = (typeof COVERS)[number]
 export const findCover = (slug: string) => COVERS.find((cover) => cover.slug === slug)!
 
 export const POSTER = {
-  image: picture('metal-punk/poster', [720, 1440], 4961 / 3508),
+  image: picture('metal-punk/poster', [360, 540, 720, 1080, 1440], 4961 / 3508),
   alt: 'Poster for Central Underground – Metal Punk Madness Vol. 4: free show on 26 January at 3 pm with Rot, Vazio, Infamous Glory, Ódio Social and Agravo',
 }
 
 export const INSTAGRAM = {
-  image: picture('metal-punk/instagram', [640, 1080], 1350 / 1080),
+  image: picture('metal-punk/instagram', [540, 1080], 1350 / 1080),
   alt: 'The Metal Punk Madness Vol. 4 poster adapted to the Instagram 4:5 format',
 }
+
+export interface Shot {
+  image: Picture
+  caption: string
+  alt: string
+}
+
+export interface Merch {
+  slug: string
+  title: string
+  piece: string
+  meta: [string, string][]
+  /** the designer's English description, as supplied */
+  text: string[]
+  /** the first shot leads the page and the gallery */
+  shots: [Shot, ...Shot[]]
+}
+
+export const MERCH: Merch[] = [
+  {
+    slug: 'garage-fuzz',
+    title: 'Garage Fuzz',
+    piece: 'T-shirt',
+    meta: [
+      ['Area', 'Merch'],
+      ['Piece', 'Commemorative t-shirt'],
+      ['Album', 'The Morning Walk (2005)'],
+    ],
+    text: [
+      'This commemorative t-shirt celebrates the 20th anniversary of the album The Morning Walk, released in 2005 by the band Garage Fuzz, featuring a classic retro cartoon aesthetic to capture the spirit of the record.',
+      'The piece pays tribute to one of the greatest pillars of Brazilian melodic hardcore and independent rock. Formed in Santos in 1991, Garage Fuzz achieved massive national and international relevance for their authentic sound and live stage energy, becoming an absolute benchmark and major influence for generations of bands in the underground scene.',
+    ],
+    shots: [
+      { image: picture('merch/garage-fuzz-back', [480, 858], 1146 / 858), caption: 'Back print', alt: 'Back of a cream t-shirt with a walking cartoon character, “Garage Fuzz” and “The Morning Walk”' },
+      { image: picture('merch/garage-fuzz-front', [360, 512], 598 / 512), caption: 'Front print', alt: 'Front of the cream t-shirt with a small version of the artwork on the chest' },
+      { image: picture('merch/garage-fuzz-worn', [360, 480], 601 / 481), caption: 'Worn', alt: 'A person wearing the t-shirt, seen from behind' },
+    ],
+  },
+  {
+    slug: 'guarda-florestal',
+    title: 'Guarda Florestal',
+    piece: 'T-shirt',
+    meta: [
+      ['Area', 'Merch'],
+      ['Piece', 'T-shirt'],
+      ['Show', 'Comedy video podcast'],
+    ],
+    text: [
+      'Guarda Florestal was a comedy video podcast created by Yuri Moraes in the final stretch of the former Ben-Yur channel, using a park ranger theme to riff on pop culture and trivia through heavy improv.',
+      'The show stood out for bringing together already influential figures in Brazilian entertainment: Yuri himself, a veteran writer for shows like Comédia MTV and Hermes e Renato; Peixe Aquático, the successful animator and comic artist behind the Rabisco channel; Cris Értel, a prominent communicator in the independent podcast scene; and Douglas Batata, an actor and impressionist with notable appearances on TV and major comedy podcasts.',
+    ],
+    shots: [
+      { image: picture('merch/guarda-florestal-shirt', [480, 720, 1080, 1600], 4797 / 4024), caption: 'T-shirt', alt: 'Black t-shirt printed with a photo collage of the Guarda Florestal hosts in ranger hats' },
+      { image: picture('merch/guarda-florestal-detail', [540, 1080], 1350 / 1080), caption: 'Print detail', alt: 'Close view of the Guarda Florestal print' },
+    ],
+  },
+]
 
 export const AREAS = [
   { slug: 'album-covers', label: 'Album covers' },
   { slug: 'event-posters', label: 'Event posters' },
+  { slug: 'merch', label: 'Merch' },
 ] as const
 
-export const PROJECTS = [
-  { slug: 'album-covers', title: 'Album Covers' },
-  { slug: 'metal-punk-madness-4', title: 'Metal Punk Madness Vol. 4' },
-] as const
+/** In "next project" order. */
+export const PROJECTS: { slug: string; title: string; image: Picture }[] = [
+  { slug: 'album-covers', title: 'Album Covers', image: findCover('facada').image },
+  { slug: 'metal-punk-madness-4', title: 'Metal Punk Madness Vol.\u00a04', image: POSTER.image },
+  ...MERCH.map((item) => ({ slug: item.slug, title: item.title, image: item.shots[0].image })),
+]
 
 export const HANDLE = '@insta.danilo'
 

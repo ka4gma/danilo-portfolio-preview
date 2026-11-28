@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Torn } from '../components/pieces'
-import { AREAS, COVERS, POSTER, PROJECTS, type Picture } from '../data'
+import { AREAS, COVERS, MERCH, POSTER, PROJECTS, type Picture } from '../data'
 import { useIsMobile, useTitle, writeSession } from '../hooks'
 
 export const LAST_FILTER = 'df-work-filter'
@@ -27,6 +27,14 @@ const POSTER_ITEM: Item = {
 
 const ITEMS: Item[] = [
   POSTER_ITEM,
+  ...MERCH.map((item): Item => ({
+    key: item.slug,
+    area: 'merch',
+    to: `/work/${item.slug}`,
+    title: item.title,
+    detail: item.piece,
+    image: item.shots[0].image,
+  })),
   ...COVERS.map((cover): Item => ({
     key: cover.slug,
     area: 'album-covers',
@@ -60,12 +68,12 @@ function rows(items: Item[]) {
 
 const percent = (px: number) => `${(px / 1344) * 100}%`
 
-function Tile({ item, sizes, eager, style, className = '' }: { item: Item; sizes: string; eager: boolean; style?: CSSProperties; className?: string }) {
+function Tile({ item, sizes, eager, first, style, className = '' }: { item: Item; sizes: string; eager: boolean; first: boolean; style?: CSSProperties; className?: string }) {
   return (
     <li className={`tile ${className}`} style={style}>
       <Link to={item.to}>
         {/* decorative here: the title and detail already name the link */}
-        <img {...item.image} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} />
+        <img {...item.image} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} />
         <span className="tile__title">{item.title}</span>
         {item.release && <span className="tile__release">{item.release}</span>}
         <span className="tile__area">{item.detail}</span>
@@ -91,7 +99,7 @@ export function Work() {
       <div className="paper page-head">
         <div className="wrap page-head__grid">
           <h1>Work</h1>
-          <p>Album covers and event posters.</p>
+          <p>Album covers, event posters and merch.</p>
         </div>
         <Torn side="bottom" seed={19} />
       </div>
@@ -125,7 +133,8 @@ export function Work() {
                   key={item.key}
                   item={item}
                   eager={index < 3}
-                  sizes={wide ? '100vw' : '50vw'}
+                  first={index === 0}
+                  sizes={wide ? 'calc(100vw - 32px)' : 'calc(50vw - 24px)'}
                   className={wide ? 'tile--wide' : coverIndex % 2 ? 'tile--low' : ''}
                 />
               )
@@ -142,7 +151,8 @@ export function Work() {
                     key={item.key}
                     item={item}
                     eager={rowIndex === 0}
-                    sizes={`${Math.round((width / 1344) * 100)}vw`}
+                    first={rowIndex === 0 && index === 0}
+                    sizes={`min(${Math.ceil(width / 14.4)}vw, ${width}px)`}
                     style={{ marginLeft: percent(gap), width: percent(width), marginTop: percent(offset) }}
                   />
                 )

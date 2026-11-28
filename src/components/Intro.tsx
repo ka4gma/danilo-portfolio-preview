@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { art, asset, findCover, HANDLE, POSTER } from '../data'
+import { asset, HANDLE } from '../data'
 import { useMedia } from '../hooks'
 import { Arrow, Piece, Torn, Wordmark, type PieceSpec } from './pieces'
 
@@ -38,18 +38,18 @@ const MOBILE: PieceSpec[] = [
 const MOTION = asset('motion/logo-intro.mp4')
 const MOTION_END = asset('motion/logo-intro-end.webp')
 
-const HOLD = 250 // rest on the finished logo
+const HOLD = 150 // rest on the finished logo
 const STALL = 2500 // video that has not started by now is replaced by its last frame
 const STILL_TIME = 1500
 const MAX_LOAD = 8000
-const SPLASH_TIME = 2200
+const SPLASH_TIME = 1600
 const EXIT_TIME = 800
 
-const preload = (src: string) =>
+const loaded = (image: HTMLImageElement) =>
   new Promise<void>((resolve) => {
-    const image = new Image()
-    image.onload = image.onerror = () => resolve()
-    image.src = src
+    if (image.complete) return resolve()
+    image.addEventListener('load', () => resolve(), { once: true })
+    image.addEventListener('error', () => resolve(), { once: true })
   })
 
 export function Intro({ onDone }: { onDone: () => void }) {
@@ -63,15 +63,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const stage = mobile ? MOBILE_STAGE : DESKTOP_STAGE
 
-  // Fetch what the next screen shows while the logo plays.
+  // The next screen is already in the page (invisible): wait for its images while the logo plays.
   useEffect(() => {
     let cancelled = false
-    const sources = [
-      ...['zine-vinyl', 'zine-strip', 'wordmark-line', 'wordmark-danilo', 'wordmark-ferreira'].map(art),
-      POSTER.image.src,
-      ...['bayside-kings', 'huey', 'zander', 'xico-picadinho'].map((slug) => findCover(slug).image.src),
-    ]
-    void Promise.all([document.fonts.ready, ...sources.map(preload)]).then(() => {
+    const images = [...(root.current?.querySelectorAll<HTMLImageElement>('.intro__stage img, .intro__name img') ?? [])]
+    void Promise.all([document.fonts.ready, ...images.map(loaded)]).then(() => {
       if (!cancelled) setReady(true)
     })
     // Never hold the visitor behind the intro.
@@ -148,7 +144,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       <div className="intro__top">
         <div className="intro__stage" style={{ '--stage-w': stage[0], '--stage-h': stage[1] } as React.CSSProperties} aria-hidden="true">
           {(mobile ? MOBILE : DESKTOP).map((spec, index) => (
-            <Piece key={index} spec={spec} stage={stage} />
+            <Piece key={index} spec={spec} stage={stage} box={mobile ? 'min(110vw, 720px)' : '100vw'} />
           ))}
         </div>
       </div>

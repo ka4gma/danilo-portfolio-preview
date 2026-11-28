@@ -648,6 +648,12 @@ a.pill:hover {
   max-width: 46ch;
   text-wrap: pretty;
 }
+.project__statement .lead + p,
+.project__statement p + p {
+  max-width: 68ch;
+  margin-top: 24px;
+  text-wrap: pretty;
+}
 
 .covers {
   display: grid;
@@ -680,6 +686,11 @@ a.pill:hover {
 }
 .pieces__social {
   margin-top: 28%;
+}
+.pieces__side {
+  display: grid;
+  gap: 56px;
+  margin-top: 12%;
 }
 .pieces figcaption {
   margin-top: 14px;
@@ -1088,10 +1099,14 @@ html.is-intro [data-home-wordmark] {
     gap: 40px;
     padding-block: 56px 16px;
   }
-  .pieces__social {
+  .pieces__social,
+  .pieces__side {
     width: 82%;
     justify-self: end;
     margin-top: 0;
+  }
+  .pieces__side {
+    gap: 40px;
   }
   .next__cover {
     width: 100%;
