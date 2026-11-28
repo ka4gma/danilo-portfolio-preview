@@ -1,0 +1,112 @@
+import type { CSSProperties } from 'react'
+import { art } from '../data'
+
+const ART_SIZE = {
+  words: [400, 520],
+  street: [400, 520],
+  sleeve: [460, 460],
+  vinyl: [480, 480],
+  strip: [460, 52],
+} as const
+
+export interface PieceSpec {
+  kind: keyof typeof ART_SIZE | 'tape'
+  /** centre and width in design pixels of the surrounding stage */
+  x: number
+  y: number
+  w: number
+  r?: number
+  opacity?: number
+  blur?: number
+  /** x, y, blur, alpha */
+  shadow?: [number, number, number, number]
+  tape?: 'red' | 'cream'
+  /** entrance offset in design pixels */
+  from?: [number, number]
+}
+
+/** A collage layer placed in percentages of a stage, so it scales with it. */
+export function Piece({ spec, stage }: { spec: PieceSpec; stage: [number, number] }) {
+  const [stageW, stageH] = stage
+  const ratio = spec.kind === 'tape' ? 44 / 220 : ART_SIZE[spec.kind][1] / ART_SIZE[spec.kind][0]
+  const height = spec.w * ratio
+  const filters: string[] = []
+  if (spec.blur) filters.push(`blur(${(spec.blur / stageW) * 100}cqw)`)
+  if (spec.shadow) {
+    const [x, y, blur, alpha] = spec.shadow
+    const q = (value: number) => `${(value / stageW) * 100}cqw`
+    filters.push(`drop-shadow(${q(x)} ${q(y)} ${q(blur / 2)} rgb(0 0 0 / ${alpha}))`)
+  }
+  const style = {
+    left: `${((spec.x - spec.w / 2) / stageW) * 100}%`,
+    top: `${((spec.y - height / 2) / stageH) * 100}%`,
+    width: `${(spec.w / stageW) * 100}%`,
+    aspectRatio: `${1 / ratio}`,
+    '--r': `${spec.r ?? 0}deg`,
+    '--o': spec.opacity ?? 1,
+    '--fx': `${((spec.from?.[0] ?? 0) / stageW) * 100}cqw`,
+    '--fy': `${((spec.from?.[1] ?? 0) / stageW) * 100}cqw`,
+    filter: filters.join(' ') || undefined,
+  } as CSSProperties
+
+  if (spec.kind === 'tape') return <span className={`piece tape tape--${spec.tape ?? 'red'}`} style={style} />
+  return <img className="piece" style={style} src={art(`zine-${spec.kind}`)} alt="" draggable={false} />
+}
+
+export function Collage({ pieces, stage, className = '' }: { pieces: PieceSpec[]; stage: [number, number]; className?: string }) {
+  return (
+    <div className={`collage ${className}`} style={{ aspectRatio: `${stage[0]} / ${stage[1]}` }} aria-hidden="true">
+      {pieces.map((spec, index) => (
+        <Piece key={index} spec={spec} stage={stage} />
+      ))}
+    </div>
+  )
+}
+
+/** Deterministic torn-paper edge, seeded so it never changes between renders. */
+function tornPath(width: number, height: number, seed: number, amplitude: number, side: 'top' | 'bottom') {
+  let state = seed
+  const random = () => {
+    state = (state * 9301 + 49297) % 233280
+    return state / 233280
+  }
+  const steps = Math.round(width / 12)
+  const points: string[] = []
+  for (let i = 0; i <= steps; i++) {
+    const jitter = 4 + random() * amplitude + Math.sin(i / 7) * 3
+    const y = side === 'top' ? jitter : height - jitter
+    points.push(`${((width * i) / steps).toFixed(1)} ${y.toFixed(1)}`)
+  }
+  const base = side === 'top' ? height : 0
+  return `M0 ${base} L${points.join(' L')} L${width} ${base} Z`
+}
+
+export function Torn({ side, seed = 31, tone = 'cream' }: { side: 'top' | 'bottom'; seed?: number; tone?: 'cream' | 'green' }) {
+  const width = 1440
+  const height = 26
+  return (
+    <svg className={`torn torn--${side} torn--${tone}`} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d={tornPath(width, height, seed, 14, side)} />
+    </svg>
+  )
+}
+
+export function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg className="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={back ? 'M20 12H4M11 5l-7 7 7 7' : 'M4 12h16M13 5l7 7-7 7'} />
+    </svg>
+  )
+}
+
+export function Wordmark({ stacked }: { stacked: boolean }) {
+  if (!stacked) {
+    return <img className="wordmark wordmark--line" src={art('wordmark-line')} width={1495} height={147} alt="Danilo Ferreira" />
+  }
+  return (
+    <span className="wordmark wordmark--stacked" role="img" aria-label="Danilo Ferreira">
+      <img className="wordmark__first" src={art('wordmark-danilo')} alt="" />
+      <img className="wordmark__last" src={art('wordmark-ferreira')} alt="" />
+    </span>
+  )
+}

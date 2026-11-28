@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# secrets and local tooling
+.env
+.env.*
+*.pem
+*.log
+.playwright-mcp/
+.claude/
+test-results/
+playwright-report/
