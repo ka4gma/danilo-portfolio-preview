@@ -1,22 +1,20 @@
 import { Link } from 'react-router'
-import { Collage, Torn, Wordmark, type PieceSpec } from '../components/pieces'
+import { Collage, Instagram, Torn, Wordmark, type PieceSpec } from '../components/pieces'
 import { Records } from '../components/Records'
-import { BIO_EN, HANDLE, MERCH, POSTER, PROJECTS } from '../data'
+import { BIO_EN, MERCH, POSTER, PROJECTS } from '../data'
 import { useIsMobile, useTitle } from '../hooks'
 
 const DESKTOP: PieceSpec[] = [
-  { kind: 'vinyl', x: 612, y: 358, w: 288, shadow: [10, 17, 30, 0.4] },
-  { kind: 'work', work: 'manger-cadavre', x: 516, y: 222, w: 286, r: 5, shadow: [11, 23, 40, 0.4] },
-  { kind: 'work', work: 'zander', x: 196, y: 232, w: 324, r: -7, shadow: [15, 27, 48, 0.45] },
-  { kind: 'strip', x: 360, y: 470, w: 428, r: -3, shadow: [0, 10, 20, 0.35] },
-  { kind: 'tape', tape: 'red', x: 62, y: 76, w: 116, r: -34 },
+  { kind: 'work', work: 'rot', x: 636, y: 354, w: 264, r: -4, shadow: [10, 17, 30, 0.4] },
+  { kind: 'work', work: 'manger-cadavre', x: 478, y: 192, w: 286, r: 5, shadow: [11, 23, 40, 0.4] },
+  { kind: 'work', work: 'zander', x: 200, y: 246, w: 332, r: -7, shadow: [15, 27, 48, 0.45] },
+  { kind: 'tape', tape: 'red', x: 62, y: 90, w: 116, r: -34 },
 ]
 
 const MOBILE: PieceSpec[] = [
-  { kind: 'work', work: 'zander', x: 120, y: 148, w: 208, r: -7, shadow: [10, 18, 34, 0.4] },
-  { kind: 'vinyl', x: 304, y: 200, w: 156, shadow: [8, 15, 28, 0.4] },
-  { kind: 'strip', x: 200, y: 296, w: 320, r: -3, shadow: [8, 14, 30, 0.35] },
-  { kind: 'tape', tape: 'red', x: 36, y: 52, w: 72, r: -36 },
+  { kind: 'work', work: 'rot', x: 290, y: 176, w: 168, r: 7, shadow: [8, 15, 28, 0.4] },
+  { kind: 'work', work: 'zander', x: 128, y: 150, w: 216, r: -7, shadow: [10, 18, 34, 0.4] },
+  { kind: 'tape', tape: 'red', x: 42, y: 52, w: 72, r: -36 },
 ]
 
 /** [phone, desktop] widths of the highlight slots, for picking image files */
@@ -44,7 +42,7 @@ export function Home() {
         <div className="hero__info">
           <span className="hero__role">graphic designer</span>
           <span className="hero__place">São Paulo, Brazil — since 2023</span>
-          <span className="hero__handle">{HANDLE}</span>
+          <Instagram className="hero__handle handle-link" />
         </div>
       </section>
 
@@ -57,7 +55,7 @@ export function Home() {
               <p key={text}>{text}</p>
             ))}
           </div>
-          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 340] : [780, 520]} box={mobile ? 'min(92vw, 460px)' : 'min(52vw, 760px)'} />
+          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 300] : [780, 500]} box={mobile ? 'min(92vw, 460px)' : 'min(52vw, 760px)'} />
         </div>
         <Torn side="bottom" seed={47} />
       </section>

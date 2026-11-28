@@ -1,4 +1,4 @@
-import { HANDLE } from '../data'
+import { Instagram } from '../components/pieces'
 import { useTitle } from '../hooks'
 
 export function Contact() {
@@ -10,8 +10,7 @@ export function Contact() {
           Let’s <br />
           talk
         </h1>
-        <span className="pill pill--cream pill--static">{HANDLE}</span>
-        <p className="footer__note">Preview — handle to be confirmed with the client.</p>
+        <Instagram className="pill pill--cream pill--large" />
         <p className="contact__signature">
           Danilo Ferreira — graphic designer
           <br />

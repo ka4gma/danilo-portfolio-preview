@@ -1,17 +1,15 @@
 import type { CSSProperties } from 'react'
-import { art, findCover, POSTER } from '../data'
+import { art, findCover, HANDLE, INSTAGRAM_URL, MERCH, POSTER } from '../data'
 
-/** decorative graphics drawn for the collage */
-const ART_SIZE = {
-  vinyl: [480, 480],
-  strip: [460, 52],
-} as const
-
-/** a real piece: the poster, or an album cover by slug */
-const workImage = (work: string) => (work === 'poster' ? POSTER.image : findCover(work).image)
+/** a real piece: the poster, a merch photo ("merch:slug") or an album cover by slug */
+const workImage = (work: string) => {
+  if (work === 'poster') return POSTER.image
+  if (work.startsWith('merch:')) return MERCH.find((item) => item.slug === work.slice(6))!.shots[0].image
+  return findCover(work).image
+}
 
 export interface PieceSpec {
-  kind: keyof typeof ART_SIZE | 'tape' | 'work'
+  kind: 'tape' | 'work'
   /** for kind 'work' */
   work?: string
   /** centre and width in design pixels of the surrounding stage */
@@ -38,7 +36,7 @@ export interface Loading {
 export function Piece({ spec, stage, box, lazy }: { spec: PieceSpec; stage: [number, number] } & Loading) {
   const [stageW, stageH] = stage
   const image = spec.kind === 'work' ? workImage(spec.work!) : null
-  const ratio = image ? image.height / image.width : spec.kind === 'tape' ? 44 / 220 : ART_SIZE[spec.kind as keyof typeof ART_SIZE][1] / ART_SIZE[spec.kind as keyof typeof ART_SIZE][0]
+  const ratio = image ? image.height / image.width : 44 / 220
   const height = spec.w * ratio
   const filters: string[] = []
   if (spec.blur) filters.push(`blur(${(spec.blur / stageW) * 100}cqw)`)
@@ -66,9 +64,9 @@ export function Piece({ spec, stage, box, lazy }: { spec: PieceSpec; stage: [num
     <img
       className="piece"
       style={style}
-      src={image ? image.src : art(`zine-${spec.kind}`)}
-      srcSet={image?.srcSet}
-      sizes={image ? `calc(${box} * ${share.toFixed(3)})` : undefined}
+      src={image!.src}
+      srcSet={image!.srcSet}
+      sizes={`calc(${box} * ${share.toFixed(3)})`}
       loading={lazy ? 'lazy' : 'eager'}
       decoding="async"
       fetchPriority="low"
@@ -133,5 +131,13 @@ export function Wordmark({ stacked }: { stacked: boolean }) {
       <img className="wordmark__first" src={art('wordmark-danilo')} alt="" />
       <img className="wordmark__last" src={art('wordmark-ferreira')} alt="" />
     </span>
+  )
+}
+
+export function Instagram({ className }: { className: string }) {
+  return (
+    <a className={className} href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label={`${HANDLE} on Instagram, opens in a new tab`}>
+      {HANDLE}
+    </a>
   )
 }

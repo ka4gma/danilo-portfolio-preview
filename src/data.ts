@@ -147,6 +147,7 @@ export const PROJECTS: { slug: string; title: string; image: Picture }[] = [
 ]
 
 export const HANDLE = '@insta.danilo'
+export const INSTAGRAM_URL = 'https://www.instagram.com/insta.danilo/'
 
 export const BIO_EN = [
   'I’m a graphic designer based in São Paulo, Brazil, and I’ve been working professionally since 2023. My work spans different areas, with a strong focus on music, publishing, independent businesses, and visual communication.',

@@ -17,7 +17,7 @@ export const useIsMobile = () => useMedia('(max-width: 899px)')
 
 export function useTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} — Danilo Ferreira (preview)`
+    document.title = `${title} — Danilo Ferreira`
   }, [title])
 }
 

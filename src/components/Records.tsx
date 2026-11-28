@@ -41,7 +41,6 @@ const discOut = (distance: number) => ease((0.85 - distance) / 0.55) * ease((dis
 export function Records() {
   const still = useMedia('(prefers-reduced-motion: reduce)')
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
   const [offscreen, setOffscreen] = useState(true)
   const section = useRef<HTMLElement>(null)
   const items = useRef<(HTMLLIElement | null)[]>([])
@@ -161,7 +160,6 @@ export function Records() {
       ref={section}
       className="records"
       style={{ '--count': SHOWCASE.length } as CSSProperties}
-      data-paused={paused || undefined}
       data-offscreen={offscreen || undefined}
       aria-labelledby="records-title"
     >
@@ -217,11 +215,6 @@ export function Records() {
               </span>
               <button type="button" className="round" onClick={() => show(active + 1)} disabled={active === LAST} aria-label="Next record">
                 <Arrow />
-              </button>
-              <button type="button" className="round round--quiet" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Spin the discs' : 'Stop the discs'} aria-pressed={paused}>
-                <svg viewBox="0 0 24 24" className="arrow" aria-hidden="true">
-                  <path d={paused ? 'M8 5l11 7-11 7z' : 'M9 5v14M15 5v14'} />
-                </svg>
               </button>
             </div>
           )}

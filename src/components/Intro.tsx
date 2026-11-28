@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { asset } from '../data'
-import { Arrow } from './pieces'
 
 /** The client's logo animation, cut where "acima.co" finishes writing. */
 const MOTION = asset('motion/logo-intro.mp4')
@@ -88,9 +87,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      <button type="button" className="skip-intro" onClick={close}>
-        Skip intro <Arrow />
-      </button>
     </div>
   )
 }

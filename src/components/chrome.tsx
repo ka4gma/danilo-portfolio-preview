@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { art, HANDLE } from '../data'
+import { art } from '../data'
+import { Instagram } from './pieces'
 
 export function scrollToContact() {
   const footer = document.getElementById('contact')
@@ -26,13 +27,21 @@ function DesktopLinks() {
   )
 }
 
+/** Two lines that cross into a close mark inside the open menu. */
+function Burger() {
+  return (
+    <span className="burger" aria-hidden="true">
+      <i />
+      <i />
+    </span>
+  )
+}
+
 export function Header({ home, mobile, onMenu }: { home: boolean; mobile: boolean; onMenu: () => void }) {
   const location = useLocation()
   const menuButton = (
     <button type="button" className="menu-button" onClick={onMenu} aria-haspopup="dialog" aria-label="Open menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 8h18M3 16h18" />
-      </svg>
+      <Burger />
     </button>
   )
 
@@ -62,14 +71,18 @@ export function Header({ home, mobile, onMenu }: { home: boolean; mobile: boolea
   )
 }
 
-/** Native modal dialog: focus is trapped, Escape closes it. */
+/** Native modal dialog: focus is trapped, Escape closes it. A plain full screen with the pages in the middle. */
 export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const element = dialog.current
     if (!element) return
-    if (open && !element.open) element.showModal()
+    if (open && !element.open) {
+      element.showModal()
+      close.current?.focus()
+    }
     if (!open && element.open) element.close()
     document.documentElement.classList.toggle('is-locked', open)
     return () => document.documentElement.classList.remove('is-locked')
@@ -78,11 +91,11 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
   return (
     <dialog ref={dialog} className="menu" onClose={onClose} aria-label="Menu">
       <div className="menu__bar">
-        <img src={art('wordmark-line')} width={190} height={19} alt="Danilo Ferreira" />
-        <button type="button" className="menu-button" onClick={onClose} aria-label="Close menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
+        <Link to="/" className="menu__brand" onClick={onClose}>
+          <img src={art('wordmark-line')} width={190} height={19} alt="Danilo Ferreira — home" />
+        </Link>
+        <button ref={close} type="button" className="menu-button" onClick={onClose} aria-label="Close menu">
+          <Burger />
         </button>
       </div>
       <nav className="menu__links" aria-label="Main">
@@ -97,26 +110,18 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
           </NavLink>
         ))}
       </nav>
-      <div className="menu__foot">
-        <span className="pill pill--cream pill--static">{HANDLE}</span>
-        <p>Danilo Ferreira — graphic designer · São Paulo, Brazil</p>
-      </div>
     </dialog>
   )
 }
 
-export function Footer({ onReplay }: { onReplay: () => void }) {
+export function Footer() {
   return (
     <footer className="footer" id="contact" tabIndex={-1}>
       <div className="wrap">
         <h2 className="footer__title">Let’s talk</h2>
-        <span className="pill pill--cream pill--static">{HANDLE}</span>
-        <p className="footer__note">Preview — handle to be confirmed with the client.</p>
+        <Instagram className="pill pill--cream pill--large" />
         <div className="footer__base">
           <span>Danilo Ferreira — graphic designer</span>
-          <button type="button" className="text-button" onClick={onReplay}>
-            Replay intro
-          </button>
           <span>São Paulo, Brazil — since 2023</span>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Footer, Header, Menu } from './components/chrome'
 import { Intro } from './components/Intro'
 import { readSession, useIsMobile, writeSession } from './hooks'
@@ -10,7 +10,6 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 export function App() {
   const location = useLocation()
-  const navigate = useNavigate()
   const mobile = useIsMobile()
   const [menuOpen, setMenuOpen] = useState(false)
   // The intro plays once per session, only when the visit starts on Home.
@@ -24,12 +23,6 @@ export function App() {
     setIntro(false)
     window.requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }))
   }, [])
-
-  const replay = useCallback(() => {
-    navigate('/')
-    window.scrollTo(0, 0)
-    setIntro(true)
-  }, [navigate])
 
   useEffect(() => setMenuOpen(false), [location.pathname])
   useLayoutEffect(() => {
@@ -56,7 +49,7 @@ export function App() {
         <main id="main" tabIndex={-1} className="page" key={location.pathname}>
           <Outlet />
         </main>
-        {!contact && <Footer onReplay={replay} />}
+        {!contact && <Footer />}
         <Menu open={menuOpen} onClose={() => setMenuOpen(false)} />
       </div>
       {intro && <Intro onDone={finishIntro} />}
