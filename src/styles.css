@@ -952,7 +952,8 @@ a.pill:hover {
 /* ---------- records ---------- */
 .records {
   --size: min(46vh, 34vw, 520px);
-  --step: 1.34; /* distance between records, in record widths */
+  --step: 1.62; /* distance between records, in record widths */
+  --shift: 0; /* how far the sleeve moves aside for its disc */
   position: relative;
   height: calc(100svh + (var(--count) - 1) * 62svh);
   background: var(--black);
@@ -992,9 +993,8 @@ a.pill:hover {
   width: var(--w);
   aspect-ratio: 1;
   will-change: transform;
-  /* sleeve plus disc stay centred as the disc slides out */
-  transform: translate(-50%, -50%) translateX(calc(var(--d, 0) * var(--w) * var(--step) + var(--turn, 0) * var(--out, 0) * var(--w) * 0.1 - var(--out, 0) * var(--w) * 0.26))
-    translateZ(calc(var(--away, 0) * -190px)) rotateY(calc(var(--turn, 0) * -38deg));
+  /* the script places each record; this is the resting position before it runs */
+  transform: translate(-50%, -50%);
   transform-style: preserve-3d;
 }
 .record a {
@@ -1014,7 +1014,6 @@ a.pill:hover {
   position: absolute;
   z-index: 1;
   inset: 2.5%;
-  transform: translateX(calc(var(--out, 0) * 54%));
 }
 /* light stays still while the disc turns under it */
 .record__disc::after {
@@ -1068,16 +1067,26 @@ a.pill:hover {
   border-radius: 50%;
   background: var(--black);
 }
-.record[data-active] .record__vinyl {
-  animation: spin 4.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+/* a slow, constant turn; stopped by the button and while the disc or the shelf is out of sight */
+.record__vinyl {
+  animation: spin 6.5s linear infinite;
+  will-change: transform;
 }
-.record[data-active] a:hover .record__vinyl {
-  animation: spin 4s linear infinite;
+.record:not([data-out]) .record__vinyl,
+.records[data-paused] .record__vinyl,
+.records[data-offscreen] .record__vinyl {
+  animation-play-state: paused;
 }
 @keyframes spin {
   to {
-    transform: rotate(2turn);
+    transform: rotate(1turn);
   }
+}
+.round--quiet {
+  border-color: rgb(250 221 155 / 0.45);
+}
+.round--quiet .arrow {
+  fill: none;
 }
 .records__foot {
   display: grid;
@@ -1152,13 +1161,13 @@ a.pill:hover {
     top: auto;
     left: auto;
     flex: none;
-    transform: none;
+    transform: none !important;
+    opacity: 1 !important;
   }
   .record__disc {
-    transform: translateX(36%);
+    transform: translateX(36%) !important;
   }
-  .record[data-active] .record__vinyl,
-  .record[data-active] a:hover .record__vinyl {
+  .record__vinyl {
     animation: none;
   }
 }
@@ -1353,7 +1362,8 @@ a.pill:hover {
   }
   .records {
     --size: min(60vw, 38svh);
-    --step: 1.1;
+    --step: 1.2;
+    --shift: 0.26;
   }
   .records__pin {
     padding-block: calc(84px + env(safe-area-inset-top, 0px)) 24px;
