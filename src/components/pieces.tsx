@@ -1,16 +1,19 @@
 import type { CSSProperties } from 'react'
-import { art } from '../data'
+import { art, findCover, POSTER } from '../data'
 
+/** decorative graphics drawn for the collage */
 const ART_SIZE = {
-  words: [400, 520],
-  street: [400, 520],
-  sleeve: [460, 460],
   vinyl: [480, 480],
   strip: [460, 52],
 } as const
 
+/** a real piece: the poster, or an album cover by slug */
+const workImage = (work: string) => (work === 'poster' ? POSTER.image : findCover(work).image)
+
 export interface PieceSpec {
-  kind: keyof typeof ART_SIZE | 'tape'
+  kind: keyof typeof ART_SIZE | 'tape' | 'work'
+  /** for kind 'work' */
+  work?: string
   /** centre and width in design pixels of the surrounding stage */
   x: number
   y: number
@@ -28,7 +31,8 @@ export interface PieceSpec {
 /** A collage layer placed in percentages of a stage, so it scales with it. */
 export function Piece({ spec, stage }: { spec: PieceSpec; stage: [number, number] }) {
   const [stageW, stageH] = stage
-  const ratio = spec.kind === 'tape' ? 44 / 220 : ART_SIZE[spec.kind][1] / ART_SIZE[spec.kind][0]
+  const image = spec.kind === 'work' ? workImage(spec.work!) : null
+  const ratio = image ? image.height / image.width : spec.kind === 'tape' ? 44 / 220 : ART_SIZE[spec.kind as keyof typeof ART_SIZE][1] / ART_SIZE[spec.kind as keyof typeof ART_SIZE][0]
   const height = spec.w * ratio
   const filters: string[] = []
   if (spec.blur) filters.push(`blur(${(spec.blur / stageW) * 100}cqw)`)
@@ -50,7 +54,7 @@ export function Piece({ spec, stage }: { spec: PieceSpec; stage: [number, number
   } as CSSProperties
 
   if (spec.kind === 'tape') return <span className={`piece tape tape--${spec.tape ?? 'red'}`} style={style} />
-  return <img className="piece" style={style} src={art(`zine-${spec.kind}`)} alt="" draggable={false} />
+  return <img className="piece" style={style} src={image ? image.src : art(`zine-${spec.kind}`)} alt="" draggable={false} />
 }
 
 export function Collage({ pieces, stage, className = '' }: { pieces: PieceSpec[]; stage: [number, number]; className?: string }) {

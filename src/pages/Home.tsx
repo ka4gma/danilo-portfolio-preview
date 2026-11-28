@@ -5,17 +5,17 @@ import { useIsMobile, useTitle } from '../hooks'
 
 const DESKTOP: PieceSpec[] = [
   { kind: 'vinyl', x: 612, y: 358, w: 288, shadow: [10, 17, 30, 0.4] },
-  { kind: 'sleeve', x: 516, y: 222, w: 286, r: 5, shadow: [11, 23, 40, 0.4] },
-  { kind: 'words', x: 186, y: 232, w: 300, r: -7, shadow: [15, 27, 48, 0.45] },
-  { kind: 'strip', x: 360, y: 500, w: 428, r: -3, shadow: [0, 10, 20, 0.35] },
-  { kind: 'tape', tape: 'red', x: 76, y: 46, w: 116, r: -34 },
+  { kind: 'work', work: 'manger-cadavre', x: 516, y: 222, w: 286, r: 5, shadow: [11, 23, 40, 0.4] },
+  { kind: 'work', work: 'zander', x: 196, y: 232, w: 324, r: -7, shadow: [15, 27, 48, 0.45] },
+  { kind: 'strip', x: 360, y: 470, w: 428, r: -3, shadow: [0, 10, 20, 0.35] },
+  { kind: 'tape', tape: 'red', x: 62, y: 76, w: 116, r: -34 },
 ]
 
 const MOBILE: PieceSpec[] = [
-  { kind: 'words', x: 118, y: 144, w: 198, r: -7, shadow: [10, 18, 34, 0.4] },
+  { kind: 'work', work: 'zander', x: 120, y: 148, w: 208, r: -7, shadow: [10, 18, 34, 0.4] },
   { kind: 'vinyl', x: 304, y: 200, w: 156, shadow: [8, 15, 28, 0.4] },
-  { kind: 'strip', x: 200, y: 316, w: 320, r: -3, shadow: [8, 14, 30, 0.35] },
-  { kind: 'tape', tape: 'red', x: 42, y: 34, w: 72, r: -36 },
+  { kind: 'strip', x: 200, y: 296, w: 320, r: -3, shadow: [8, 14, 30, 0.35] },
+  { kind: 'tape', tape: 'red', x: 36, y: 52, w: 72, r: -36 },
 ]
 
 const highlight = (slug: string) => {
@@ -55,7 +55,7 @@ export function Home() {
               <p key={text}>{text}</p>
             ))}
           </div>
-          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 380] : [780, 560]} />
+          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 340] : [780, 520]} />
         </div>
         <Torn side="bottom" seed={47} />
       </section>

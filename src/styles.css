@@ -3,6 +3,8 @@
   --cream: #fadd9b;
   --green: #2f3f1c;
   --red: #ab2a02;
+  /* measured from the rendered logo video */
+  --motion-green: #293e18;
   --black: #191919;
   --white: #f2f2f2;
 
@@ -853,7 +855,7 @@ a.pill:hover {
 .intro__sheet {
   position: relative;
   background-color: var(--green);
-  padding-block: calc(var(--sw) * 0.045) calc(var(--sw) * 0.016 + env(safe-area-inset-bottom, 0px));
+  padding-block: calc(var(--sw) * 0.045) calc(var(--sw) * 0.034 + env(safe-area-inset-bottom, 0px));
 }
 .intro__sheet .torn--green {
   margin-bottom: -6px;
@@ -882,72 +884,48 @@ a.pill:hover {
 .intro__handle {
   justify-self: end;
 }
-.intro__concept {
-  margin-top: calc(var(--sw) * 0.02);
-  font-size: 12px;
-  opacity: 0.75;
-}
 .intro__name,
-.intro__role {
+.intro__info {
   transition:
     transform 0.9s var(--ease),
-    opacity 0.4s;
+    opacity 0.6s ease;
 }
-.intro[data-phase='load'] .intro__name {
-  transform-origin: 0 0;
-  transform: translate(var(--name-x, 0), var(--name-y, 0)) scale(var(--name-scale, 1));
-}
-.intro[data-phase='load'] .intro__role {
-  transform: translate(var(--role-x, 0), var(--role-y, 0));
-}
-.intro .wordmark__first {
-  transition: transform 0.9s var(--ease);
-}
-.intro[data-phase='load'] .wordmark__first {
-  transform: translateX(var(--first-x, 0));
-}
-.intro__sheet .torn,
-.intro__place,
-.intro__handle,
-.intro__concept {
+.intro__sheet .torn {
   transition: opacity 0.6s ease 0.2s;
 }
-.intro__info {
-  transition: border-color 0.6s ease 0.2s;
+
+/* loading: only the logo animation, on the green it was rendered with */
+.intro[data-phase='load'] {
+  background-color: var(--motion-green);
+  background-image: none;
 }
 .intro[data-phase='load'] .intro__sheet {
   background: none;
 }
-.intro[data-phase='load'] :is(.torn, .intro__place, .intro__handle, .intro__concept) {
+.intro[data-phase='load'] :is(.torn, .intro__name, .intro__info) {
   opacity: 0;
 }
-.intro[data-phase='load'] .intro__info {
-  border-color: transparent;
+.intro[data-phase='load'] :is(.intro__name, .intro__info) {
+  transform: translateY(24px);
 }
-.intro__rule,
-.intro__pending {
+.intro__motion {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
+  inset: 0;
+  display: grid;
+  place-items: center;
   pointer-events: none;
-  transition: opacity 0.3s;
+  transition: opacity 0.4s ease;
 }
-.intro__rule {
-  top: var(--rule-top, 55%);
-  width: 120px;
-  height: 1px;
-  background: rgb(250 221 155 / 0.55);
+.intro__motion :is(video, img) {
+  width: min(88vw, 70svh, 540px);
+  height: auto;
+  aspect-ratio: 1;
+  /* soft edges hide any one-step colour difference around the frame */
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
 }
-.intro__pending {
-  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
-  width: min(640px, calc(100% - 48px));
-  font-size: 13px;
-  text-align: center;
-}
-.intro[data-phase='load'] .intro__rule,
-.intro[data-phase='load'] .intro__pending {
-  opacity: 0.85;
+.intro:not([data-phase='load']) .intro__motion {
+  opacity: 0;
 }
 .skip-intro {
   position: absolute;
@@ -976,11 +954,7 @@ a.pill:hover {
 html.is-intro [data-home-wordmark] {
   visibility: hidden;
 }
-/* no tween while the loading positions are first measured */
-.intro[data-phase='load'] :is(.intro__name, .intro__role, .wordmark__first) {
-  transition: none;
-}
-.intro[data-phase='exit'] :is(.intro__top, .torn, .intro__info, .intro__concept, .skip-intro) {
+.intro[data-phase='exit'] :is(.intro__top, .torn, .intro__info, .skip-intro) {
   opacity: 0;
   transition: opacity 0.45s ease;
 }
@@ -1189,14 +1163,6 @@ html.is-intro [data-home-wordmark] {
   }
   .intro__handle {
     align-self: flex-start;
-  }
-  .intro__concept {
-    margin-top: 6px;
-    text-align: right;
-    font-size: 12px;
-  }
-  .intro__rule {
-    width: 72px;
   }
   .skip-intro {
     top: calc(20px + env(safe-area-inset-top, 0px));
