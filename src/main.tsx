@@ -22,7 +22,7 @@ const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'work', element: <Work /> },
-      { path: 'work/:id', element: <ProjectPage /> },
+      { path: 'work/:slug', element: <ProjectPage /> },
       { path: 'about', element: <About /> },
       { path: 'contact', element: <Contact /> },
       { path: '*', element: <Navigate to="/" replace /> },

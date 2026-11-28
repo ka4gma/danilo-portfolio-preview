@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Collage, Torn, type PieceSpec } from '../components/pieces'
+import { Arrow, Collage, Torn, type PieceSpec } from '../components/pieces'
 import { BIO_EN, BIO_PT } from '../data'
 import { useIsMobile, useTitle } from '../hooks'
 
@@ -48,7 +48,11 @@ export function About() {
             {['Music', 'Publishing', 'Independent businesses', 'Visual communication'].map((area) => (
               <li key={area}>
                 <span className="about__area">{area}</span>
-                <span>Selected pieces to be added</span>
+                {area === 'Music' && (
+                  <Link to="/work" className="back-link">
+                    See the work <Arrow />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

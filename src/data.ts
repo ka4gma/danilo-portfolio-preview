@@ -1,27 +1,82 @@
-export const art = (name: string) => `${import.meta.env.BASE_URL}art/${name}.svg`
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+export const art = (name: string) => asset(`art/${name}.svg`)
+
+export interface Picture {
+  src: string
+  srcSet: string
+  width: number
+  height: number
+}
+
+const picture = (path: string, widths: [number, number], ratio: number): Picture => ({
+  src: asset(`work/${path}-${widths[0]}.webp`),
+  srcSet: widths.map((w) => `${asset(`work/${path}-${w}.webp`)} ${w}w`).join(', '),
+  width: widths[1],
+  height: Math.round(widths[1] * ratio),
+})
+
+/** Band names and genres exactly as written in the designer's AlbumCovers.pdf. */
+export const COVERS = (
+  [
+    ['aurora-rules', 'Aurora Rules', 'Metalcore'],
+    ['bayside-kings', 'Bayside Kings', 'NYHC'],
+    ['chuva-negra', 'Chuva Negra', 'Melodic Hardcore'],
+    ['desalmado', 'Desalmado', 'Death Grind'],
+    ['escombro', 'Escombro', 'NYHC'],
+    ['facada', 'Facada', 'Grindcore'],
+    ['garage-fuzz', 'Garage Fuzz', 'Melodic Hardcore'],
+    ['huey', 'HUEY', 'Instrumental Stoner'],
+    ['institution', 'Institution', 'Hardcore / Metal OldSchool'],
+    ['john-wayne', 'John Wayne', 'Deathcore'],
+    ['kryour', 'Kryour', 'Melodic Death Metal'],
+    ['laboratori', 'Laboratori', 'Groove Metal'],
+    ['manger-cadavre', 'Manger Cadavre?', 'Crust / Grind'],
+    ['nevare', 'Nevare', 'Melodic Hardcore'],
+    ['o-inimigo', 'O Inimigo', 'Hardcore / Punk'],
+    ['plastic-fire', 'Plastic Fire', 'Melodic Hardcore'],
+    ['questions', 'Questions', 'NYHC'],
+    ['rot', 'ROT', 'Grindcore'],
+    ['surra', 'Surra', 'Thrashcore'],
+    ['triunfe', 'Triunfe', 'Melodic Hardcore'],
+    ['undostais', 'Undostais', 'Post - Hardcore'],
+    ['violator', 'Violator', 'Thrashmetal'],
+    ['wiseman', 'Wiseman', 'Industrial / Grunge'],
+    ['xico-picadinho', 'Xico Picadinho', 'Death / Grind'],
+    ['yu', 'Yu', 'Experimental Rap'],
+    ['zander', 'Zander', 'Melodic Hardcore'],
+  ] as const
+).map(([slug, band, genre]) => ({
+  slug: slug as string,
+  band: band as string,
+  genre: genre as string,
+  image: picture(`covers/${slug}`, [640, 1280], 1),
+  alt: `Album cover redesign for ${band}`,
+}))
+
+export type Cover = (typeof COVERS)[number]
+
+export const findCover = (slug: string) => COVERS.find((cover) => cover.slug === slug)!
+
+export const POSTER = {
+  image: picture('metal-punk/poster', [720, 1440], 4961 / 3508),
+  alt: 'Poster for Central Underground – Metal Punk Madness Vol. 4: free show on 26 January at 3 pm with Rot, Vazio, Infamous Glory, Ódio Social and Agravo',
+}
+
+export const INSTAGRAM = {
+  image: picture('metal-punk/instagram', [640, 1080], 1350 / 1080),
+  alt: 'The Metal Punk Madness Vol. 4 poster adapted to the Instagram 4:5 format',
+}
 
 export const AREAS = [
-  { slug: 'music', label: 'Music' },
-  { slug: 'publishing', label: 'Publishing' },
-  { slug: 'independent-business', label: 'Independent business' },
-  { slug: 'visual-communication', label: 'Visual communication' },
+  { slug: 'album-covers', label: 'Album covers' },
+  { slug: 'event-posters', label: 'Event posters' },
 ] as const
 
-export type AreaSlug = (typeof AREAS)[number]['slug']
-
-export const PROJECTS = Array.from({ length: 8 }, (_, index) => {
-  const area = AREAS[index % AREAS.length]
-  const number = String(index + 1).padStart(2, '0')
-  return { id: index + 1, number, title: `Project ${number}`, area: area.slug, areaLabel: area.label }
-})
-
-export type Project = (typeof PROJECTS)[number]
-
-export const cover = (project: Project, format: 'w' | 'p') => ({
-  src: art(`cover-${project.number}-${format}`),
-  width: format === 'w' ? 640 : 440,
-  height: format === 'w' ? 400 : 560,
-})
+export const PROJECTS = [
+  { slug: 'album-covers', title: 'Album Covers' },
+  { slug: 'metal-punk-madness-4', title: 'Metal Punk Madness Vol. 4' },
+] as const
 
 export const HANDLE = '@insta.danilo'
 

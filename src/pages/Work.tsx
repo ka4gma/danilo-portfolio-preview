@@ -1,39 +1,71 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Torn } from '../components/pieces'
-import { AREAS, cover, PROJECTS } from '../data'
+import { AREAS, COVERS, POSTER, PROJECTS, type Picture } from '../data'
 import { useIsMobile, useTitle, writeSession } from '../hooks'
 
 export const LAST_FILTER = 'df-work-filter'
 
-/** [project, format, left %, width %, top offset as % of the row width] on the 1344 px grid. */
-type Cell = [number, 'w' | 'p', number, number, number]
-const g = (px: number) => (px / 1344) * 100
-const cell = (id: number, format: 'w' | 'p', x: number, w: number, offset: number): Cell => [id, format, g(x), g(w), g(offset)]
-
-const LAYOUTS: Record<string, Cell[][]> = {
-  all: [
-    [cell(1, 'w', 0, 864, 0), cell(2, 'p', 912, 432, 120)],
-    [cell(3, 'p', 0, 552, 0), cell(4, 'w', 648, 696, 200)],
-    [cell(5, 'w', 0, 1344, 0)],
-    [cell(6, 'p', 96, 480, 120), cell(7, 'w', 648, 696, 0)],
-    [cell(8, 'w', 240, 864, 0)],
-  ],
-  music: [[cell(1, 'w', 0, 864, 0), cell(5, 'p', 912, 432, 160)]],
-  publishing: [[cell(2, 'p', 0, 552, 0), cell(6, 'w', 648, 696, 180)]],
-  'independent-business': [[cell(3, 'w', 0, 864, 0), cell(7, 'p', 912, 432, 160)]],
-  'visual-communication': [[cell(4, 'p', 96, 480, 0), cell(8, 'w', 648, 696, 180)]],
+interface Item {
+  key: string
+  area: (typeof AREAS)[number]['slug']
+  to: string
+  title: string
+  detail: string
+  image: Picture
 }
 
-function Tile({ id, format, style }: { id: number; format: 'w' | 'p'; style?: React.CSSProperties }) {
-  const project = PROJECTS[id - 1]
-  const image = cover(project, format)
+const POSTER_ITEM: Item = {
+  key: 'metal-punk-madness-4',
+  area: 'event-posters',
+  to: '/work/metal-punk-madness-4',
+  title: PROJECTS[1].title,
+  detail: 'Event poster',
+  image: POSTER.image,
+}
+
+const ITEMS: Item[] = [
+  POSTER_ITEM,
+  ...COVERS.map((cover): Item => ({
+    key: cover.slug,
+    area: 'album-covers',
+    to: `/work/album-covers?piece=${cover.slug}`,
+    title: cover.band,
+    detail: cover.genre,
+    image: cover.image,
+  })),
+]
+
+/** Rows of [left, width, top offset] on the 1344 px grid, repeated down the gallery. */
+const PATTERN: [number, number, number][][] = [
+  [[0, 624, 0], [792, 456, 168]],
+  [[0, 360, 64], [456, 432, 0], [984, 360, 152]],
+  [[96, 432, 0], [672, 672, 104]],
+  [[0, 400, 0], [472, 400, 112], [944, 400, 40]],
+]
+/** A lone piece sits just left of centre. */
+const SINGLE: [number, number, number][] = [[288, 672, 0]]
+
+function rows(items: Item[]) {
+  const result: { item: Item; cell: [number, number, number] }[][] = []
+  for (let start = 0, row = 0; start < items.length; row++) {
+    const cells = items.length === 1 ? SINGLE : PATTERN[row % PATTERN.length]
+    result.push(items.slice(start, start + cells.length).map((item, index) => ({ item, cell: cells[index] })))
+    start += cells.length
+  }
+  return result
+}
+
+const percent = (px: number) => `${(px / 1344) * 100}%`
+
+function Tile({ item, sizes, eager, style, className = '' }: { item: Item; sizes: string; eager: boolean; style?: CSSProperties; className?: string }) {
   return (
-    <li className="tile" style={style}>
-      <Link to={`/work/${id}`}>
-        <img {...image} alt="" loading="lazy" />
-        <span className="tile__title">{project.title}</span>
-        <span className="tile__area">{project.areaLabel} · conceptual demo</span>
+    <li className={`tile ${className}`} style={style}>
+      <Link to={item.to}>
+        {/* decorative here: the title and detail already name the link */}
+        <img {...item.image} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} />
+        <span className="tile__title">{item.title}</span>
+        <span className="tile__area">{item.detail}</span>
       </Link>
     </li>
   )
@@ -43,9 +75,9 @@ export function Work() {
   useTitle('Work')
   const mobile = useIsMobile()
   const [params] = useSearchParams()
-  const requested = params.get('area') ?? 'all'
-  const filter = requested in LAYOUTS ? requested : 'all'
-  const shown = PROJECTS.filter((project) => filter === 'all' || project.area === filter)
+  const requested = params.get('area')
+  const filter = AREAS.some((area) => area.slug === requested) ? requested! : 'all'
+  const shown = ITEMS.filter((item) => filter === 'all' || item.area === filter)
 
   useEffect(() => writeSession(LAST_FILTER, filter), [filter])
 
@@ -56,14 +88,14 @@ export function Work() {
       <div className="paper page-head">
         <div className="wrap page-head__grid">
           <h1>Work</h1>
-          <p>Music, publishing, independent businesses and visual communication. Projects below are conceptual demonstrations until the real work arrives.</p>
+          <p>Album covers and event posters.</p>
         </div>
         <Torn side="bottom" seed={19} />
       </div>
 
-      <nav className="filters wrap" aria-label="Filter projects by area">
+      <nav className="filters wrap" aria-label="Filter work by type">
         {chips.map((chip) => {
-          const count = chip.slug === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.area === chip.slug).length
+          const count = ITEMS.filter((item) => chip.slug === 'all' || item.area === chip.slug).length
           return (
             <Link
               key={chip.slug}
@@ -82,17 +114,35 @@ export function Work() {
       <div className="gallery wrap" key={filter}>
         {mobile ? (
           <ul className="gallery__stack">
-            {shown.map((project, index) => (
-              <Tile key={project.id} id={project.id} format={index % 2 ? 'p' : 'w'} />
-            ))}
+            {shown.map((item, index) => {
+              const wide = item.area === 'event-posters'
+              const coverIndex = shown[0].area === 'event-posters' ? index - 1 : index
+              return (
+                <Tile
+                  key={item.key}
+                  item={item}
+                  eager={index < 3}
+                  sizes={wide ? '100vw' : '50vw'}
+                  className={wide ? 'tile--wide' : coverIndex % 2 ? 'tile--low' : ''}
+                />
+              )
+            })}
           </ul>
         ) : (
-          LAYOUTS[filter].map((row, rowIndex) => (
+          rows(shown).map((row, rowIndex) => (
             <ul className="gallery__row" key={rowIndex}>
-              {row.map(([id, format, left, width, offset], cellIndex) => {
-                const previous = row[cellIndex - 1]
-                const gap = previous ? left - previous[2] - previous[3] : left
-                return <Tile key={id} id={id} format={format} style={{ marginLeft: `${gap}%`, width: `${width}%`, marginTop: `${offset}%` }} />
+              {row.map(({ item, cell: [left, width, offset] }, index) => {
+                const previous = row[index - 1]?.cell
+                const gap = previous ? left - previous[0] - previous[1] : left
+                return (
+                  <Tile
+                    key={item.key}
+                    item={item}
+                    eager={rowIndex === 0}
+                    sizes={`${Math.round((width / 1344) * 100)}vw`}
+                    style={{ marginLeft: percent(gap), width: percent(width), marginTop: percent(offset) }}
+                  />
+                )
               })}
             </ul>
           ))

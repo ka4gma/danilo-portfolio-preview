@@ -61,7 +61,10 @@ export function App() {
       </div>
       {intro && <Intro onDone={finishIntro} />}
       {/* Returning to a gallery restores where you were; other pages start at the top. */}
-      <ScrollRestoration getKey={(place) => (place.pathname === '/work' ? place.pathname + place.search : place.key)} />
+      {/* Typed addresses all share the key "default", so those are keyed by path too. */}
+      <ScrollRestoration
+        getKey={(place) => (place.pathname === '/work' || place.key === 'default' ? place.pathname + place.search : place.key)}
+      />
     </>
   )
 }

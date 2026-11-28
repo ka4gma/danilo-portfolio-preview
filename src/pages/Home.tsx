@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Collage, Torn, Wordmark, type PieceSpec } from '../components/pieces'
-import { art, BIO_EN, HANDLE, PROJECTS } from '../data'
+import { BIO_EN, findCover, HANDLE, POSTER, PROJECTS } from '../data'
 import { useIsMobile, useTitle } from '../hooks'
 
 const DESKTOP: PieceSpec[] = [
@@ -18,10 +18,17 @@ const MOBILE: PieceSpec[] = [
   { kind: 'tape', tape: 'red', x: 42, y: 34, w: 72, r: -36 },
 ]
 
-const SIZES = {
-  desktop: [[1344, 720], [528, 690], [720, 560], [912, 560]],
-  mobile: [[390, 500], [296, 390], [330, 320], [312, 312]],
+const highlight = (slug: string) => {
+  const cover = findCover(slug)
+  return { to: `/work/album-covers?piece=${slug}`, title: cover.band, detail: `Album cover redesign · ${cover.genre}`, image: cover.image }
 }
+
+const HIGHLIGHTS = [
+  { to: '/work/metal-punk-madness-4', title: PROJECTS[1].title, detail: 'Event poster', image: POSTER.image },
+  highlight('facada'),
+  highlight('garage-fuzz'),
+  highlight('surra'),
+]
 
 export function Home() {
   useTitle('Home')
@@ -55,20 +62,16 @@ export function Home() {
 
       <section className="selected wrap" aria-labelledby="selected">
         <h2 id="selected">Selected work</h2>
-        <p className="selected__note">Conceptual demos — real projects to be added</p>
         <ul className="selected__list">
-          {PROJECTS.slice(0, 4).map((project, index) => {
-            const [width, height] = SIZES[mobile ? 'mobile' : 'desktop'][index]
-            return (
-              <li key={project.id} className={`feature feature--${project.id}`}>
-                <Link to={`/work/${project.id}`}>
-                  <img src={art(`home-${project.number}-${mobile ? 'm' : 'd'}`)} width={width} height={height} alt="" loading="lazy" />
-                  <span className="feature__title">{project.title}</span>
-                  <span className="feature__area">{project.areaLabel} · conceptual demo</span>
-                </Link>
-              </li>
-            )
-          })}
+          {HIGHLIGHTS.map((item, index) => (
+            <li key={item.to} className={`feature feature--${index + 1}`}>
+              <Link to={item.to}>
+                <img {...item.image} sizes="(max-width: 899px) 100vw, 50vw" alt="" loading="lazy" />
+                <span className="feature__title">{item.title}</span>
+                <span className="feature__area">{item.detail}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
         <Link to="/work" className="pill pill--cream">
           See all work
