@@ -94,6 +94,7 @@ function AlbumCovers() {
               <img {...cover.image} sizes="(max-width: 899px) 50vw, 32vw" alt={cover.alt} loading={index < 3 ? 'eager' : 'lazy'} />
               <figcaption>
                 <span className="tile__title">{cover.band}</span>
+                {cover.title && <span className="tile__release">{cover.title}</span>}
                 <span className="tile__area">{cover.genre}</span>
               </figcaption>
             </figure>

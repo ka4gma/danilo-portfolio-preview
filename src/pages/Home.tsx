@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Collage, Torn, Wordmark, type PieceSpec } from '../components/pieces'
-import { BIO_EN, findCover, HANDLE, POSTER, PROJECTS } from '../data'
+import { BIO_EN, findCover, HANDLE, POSTER, PROJECTS, type Picture } from '../data'
 import { useIsMobile, useTitle } from '../hooks'
 
 const DESKTOP: PieceSpec[] = [
@@ -20,10 +20,10 @@ const MOBILE: PieceSpec[] = [
 
 const highlight = (slug: string) => {
   const cover = findCover(slug)
-  return { to: `/work/album-covers?piece=${slug}`, title: cover.band, detail: `Album cover redesign · ${cover.genre}`, image: cover.image }
+  return { to: `/work/album-covers?piece=${slug}`, title: cover.band, release: cover.title, detail: `Album cover redesign · ${cover.genre}`, image: cover.image }
 }
 
-const HIGHLIGHTS = [
+const HIGHLIGHTS: { to: string; title: string; release?: string; detail: string; image: Picture }[] = [
   { to: '/work/metal-punk-madness-4', title: PROJECTS[1].title, detail: 'Event poster', image: POSTER.image },
   highlight('facada'),
   highlight('garage-fuzz'),
@@ -68,6 +68,7 @@ export function Home() {
               <Link to={item.to}>
                 <img {...item.image} sizes="(max-width: 899px) 100vw, 50vw" alt="" loading="lazy" />
                 <span className="feature__title">{item.title}</span>
+                {item.release && <span className="feature__release">{item.release}</span>}
                 <span className="feature__area">{item.detail}</span>
               </Link>
             </li>

@@ -11,6 +11,7 @@ interface Item {
   area: (typeof AREAS)[number]['slug']
   to: string
   title: string
+  release?: string
   detail: string
   image: Picture
 }
@@ -31,6 +32,7 @@ const ITEMS: Item[] = [
     area: 'album-covers',
     to: `/work/album-covers?piece=${cover.slug}`,
     title: cover.band,
+    release: cover.title,
     detail: cover.genre,
     image: cover.image,
   })),
@@ -65,6 +67,7 @@ function Tile({ item, sizes, eager, style, className = '' }: { item: Item; sizes
         {/* decorative here: the title and detail already name the link */}
         <img {...item.image} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} />
         <span className="tile__title">{item.title}</span>
+        {item.release && <span className="tile__release">{item.release}</span>}
         <span className="tile__area">{item.detail}</span>
       </Link>
     </li>

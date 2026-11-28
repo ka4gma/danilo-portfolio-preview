@@ -510,6 +510,18 @@ a.pill:hover {
   display: block;
   margin-top: 6px;
 }
+.feature__release,
+.tile__release {
+  display: block;
+  margin-top: 6px;
+  color: var(--white);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.feature__release + .feature__area,
+.tile__release + .tile__area {
+  margin-top: 2px;
+}
 
 /* ---------- work ---------- */
 .page-head__grid {
@@ -1078,6 +1090,8 @@ html.is-intro [data-home-wordmark] {
     margin-top: 12px;
     font-size: 17px;
   }
+  .gallery__stack .tile:not(.tile--wide) .tile__release,
+  .covers .tile__release,
   .gallery__stack .tile:not(.tile--wide) .tile__area,
   .covers .tile__area {
     font-size: 12px;

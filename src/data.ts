@@ -16,42 +16,46 @@ const picture = (path: string, widths: [number, number], ratio: number): Picture
   height: Math.round(widths[1] * ratio),
 })
 
-/** Band names and genres exactly as written in the designer's AlbumCovers.pdf. */
+/**
+ * Band names and genres as written in the designer's AlbumCovers.pdf.
+ * Album titles were read from the artwork and approved; empty when none could be identified.
+ */
 export const COVERS = (
   [
-    ['aurora-rules', 'Aurora Rules', 'Metalcore'],
-    ['bayside-kings', 'Bayside Kings', 'NYHC'],
-    ['chuva-negra', 'Chuva Negra', 'Melodic Hardcore'],
-    ['desalmado', 'Desalmado', 'Death Grind'],
-    ['escombro', 'Escombro', 'NYHC'],
-    ['facada', 'Facada', 'Grindcore'],
-    ['garage-fuzz', 'Garage Fuzz', 'Melodic Hardcore'],
-    ['huey', 'HUEY', 'Instrumental Stoner'],
-    ['institution', 'Institution', 'Hardcore / Metal OldSchool'],
-    ['john-wayne', 'John Wayne', 'Deathcore'],
-    ['kryour', 'Kryour', 'Melodic Death Metal'],
-    ['laboratori', 'Laboratori', 'Groove Metal'],
-    ['manger-cadavre', 'Manger Cadavre?', 'Crust / Grind'],
-    ['nevare', 'Nevare', 'Melodic Hardcore'],
-    ['o-inimigo', 'O Inimigo', 'Hardcore / Punk'],
-    ['plastic-fire', 'Plastic Fire', 'Melodic Hardcore'],
-    ['questions', 'Questions', 'NYHC'],
-    ['rot', 'ROT', 'Grindcore'],
-    ['surra', 'Surra', 'Thrashcore'],
-    ['triunfe', 'Triunfe', 'Melodic Hardcore'],
-    ['undostais', 'Undostais', 'Post - Hardcore'],
-    ['violator', 'Violator', 'Thrashmetal'],
-    ['wiseman', 'Wiseman', 'Industrial / Grunge'],
-    ['xico-picadinho', 'Xico Picadinho', 'Death / Grind'],
-    ['yu', 'Yu', 'Experimental Rap'],
-    ['zander', 'Zander', 'Melodic Hardcore'],
+    ['aurora-rules', 'Aurora Rules', 'Metalcore', 'Pilares'],
+    ['bayside-kings', 'Bayside Kings', 'NYHC', 'Existência'],
+    ['chuva-negra', 'Chuva Negra', 'Melodic Hardcore', 'Meio Termo'],
+    ['desalmado', 'Desalmado', 'Death Grind', 'Estado Escravo'],
+    ['escombro', 'Escombro', 'NYHC', 'Eutanásia Social'],
+    ['facada', 'Facada', 'Grindcore', 'Indigesto'],
+    ['garage-fuzz', 'Garage Fuzz', 'Melodic Hardcore', 'The Morning Walk'],
+    ['huey', 'HUEY', 'Instrumental Stoner', 'Ma'],
+    ['institution', 'Institution', 'Hardcore / Metal OldSchool', 'Ruptura do Visível'],
+    ['john-wayne', 'John Wayne', 'Deathcore', 'Tempestade'],
+    ['kryour', 'Kryour', 'Melodic Death Metal', 'Where Treasures Are Nothing'],
+    ['laboratori', 'Laboratori', 'Groove Metal', 'Dívidas, tretas, muita perseverança e pouco dom'],
+    ['manger-cadavre', 'Manger Cadavre?', 'Crust / Grind', 'Imperialismo'],
+    ['nevare', 'Nevare', 'Melodic Hardcore', 'Tudo que eu queria te dizer'],
+    ['o-inimigo', 'O Inimigo', 'Hardcore / Punk', 'Contrariedade'],
+    ['plastic-fire', 'Plastic Fire', 'Melodic Hardcore', 'Cidade Veloz Cidade'],
+    ['questions', 'Questions', 'NYHC', 'Pushed Out... of Society'],
+    ['rot', 'ROT', 'Grindcore', 'Organic'],
+    ['surra', 'Surra', 'Thrashcore', 'Ninho de Rato'],
+    ['triunfe', 'Triunfe', 'Melodic Hardcore', 'Instantes no Tempo'],
+    ['undostais', 'Undostais', 'Post - Hardcore', ''],
+    ['violator', 'Violator', 'Thrashmetal', 'Scenarios of Brutality'],
+    ['wiseman', 'Wiseman', 'Industrial / Grunge', 'Mind Blown'],
+    ['xico-picadinho', 'Xico Picadinho', 'Death / Grind', 'Ode ao Apodrecimento'],
+    ['yu', 'Yu', 'Experimental Rap', 'Hyena'],
+    ['zander', 'Zander', 'Melodic Hardcore', 'Flamboyant'],
   ] as const
-).map(([slug, band, genre]) => ({
+).map(([slug, band, genre, title]) => ({
   slug: slug as string,
   band: band as string,
   genre: genre as string,
+  title: title as string,
   image: picture(`covers/${slug}`, [640, 1280], 1),
-  alt: `Album cover redesign for ${band}`,
+  alt: title ? `Album cover redesign for ${band}, ${title}` : `Album cover redesign for ${band}`,
 }))
 
 export type Cover = (typeof COVERS)[number]
