@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { findCover } from '../data'
-import { useMedia } from '../hooks'
-import { Arrow, Torn } from './pieces'
+import { readSession, useMedia, writeSession } from '../hooks'
+import { Torn } from './pieces'
 
 /** The albums on show, each with a pressing colour from the identity that sets off its artwork. */
 const SHOWCASE = [
@@ -17,8 +17,19 @@ const LAST = SHOWCASE.length - 1
 
 /** Share of the scroll where the first and the last record stay put. */
 const HOLD = 0.05
-/** Time constant of the glide that follows the scroll, in milliseconds. */
+/** Time constant of the glide that follows the scroll or the finger, in milliseconds. */
 const GLIDE = 140
+/** Finger travel, in record widths, that moves the shelf by one record. */
+const REACH = 0.9
+/** Movement before a touch counts as a drag, in pixels. */
+const SLOP = 8
+/** Release speed that carries on to the next record, in pixels per millisecond. */
+const FLICK = 0.3
+/** How far back the release speed is measured, in milliseconds. */
+const RECENT = 100
+/** A slower drag still moves on once the finger has travelled this far, in pixels. */
+const COMMIT = 48
+const SAVED = 'df-record'
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -34,16 +45,24 @@ const ease = (value: number) => {
 const discOut = (distance: number) => ease((0.85 - distance) / 0.55) * ease((distance + 0.55) / 0.45)
 
 /**
- * Album covers as records: the shelf glides with the scroll, each sleeve turns to
- * face the visitor and its disc slides out, spinning. With reduced motion it is a
- * plain sideways list.
+ * Album covers as records: each sleeve turns to face the visitor and its disc
+ * slides out, spinning. On a wide screen the page scroll moves the shelf; on
+ * phones and touch screens the finger drags it sideways and the page scrolls past
+ * as usual. With reduced motion it is a plain sideways list.
  */
 export function Records() {
   const still = useMedia('(prefers-reduced-motion: reduce)')
+  const touch = useMedia('(max-width: 899px), (pointer: coarse)')
+  const swipe = touch && !still
   const [active, setActive] = useState(0)
   const [offscreen, setOffscreen] = useState(true)
   const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLUListElement>(null)
   const items = useRef<(HTMLLIElement | null)[]>([])
+  /** brings a record to the front, however the shelf is being driven */
+  const go = useRef<(index: number) => void>(() => {})
+  /** the click that ends a drag must not open a record */
+  const dragged = useRef(false)
 
   // discs only turn while the shelf can be seen
   useEffect(() => {
@@ -56,14 +75,18 @@ export function Records() {
 
   useEffect(() => {
     if (still) return
+    const element = section.current
+    const shelf = stage.current
+    if (!element || !shelf) return
     let frame = 0
     let last = 0
     let position: number | null = null
+    /** where a swiped shelf is heading */
+    let chosen = swipe ? clamp(Number(readSession(SAVED)) || 0, 0, LAST) : 0
 
-    /** where the scroll says the shelf should be, in records */
+    /** where the shelf should be, in records */
     const goal = () => {
-      const element = section.current
-      if (!element) return 0
+      if (swipe) return chosen
       const track = element.offsetHeight - window.innerHeight
       const progress = -element.getBoundingClientRect().top / Math.max(1, track)
       return clamp((progress - HOLD) / (1 - 2 * HOLD), 0, 1) * LAST
@@ -102,7 +125,7 @@ export function Records() {
         // a disc inside its sleeve is not seen, so it does not need to turn
         item.toggleAttribute('data-out', out > 0.02)
       })
-      setActive(Math.round(at))
+      setActive(clamp(Math.round(at), 0, LAST))
     }
 
     const tick = (now: number) => {
@@ -128,29 +151,102 @@ export function Records() {
       wake()
     }
 
-    reset()
-    // the saved scroll position is restored after mounting
-    const settle = window.requestAnimationFrame(reset)
-    window.addEventListener('scroll', wake, { passive: true })
-    window.addEventListener('resize', reset)
-    return () => {
-      window.removeEventListener('scroll', wake)
-      window.removeEventListener('resize', reset)
-      window.cancelAnimationFrame(frame)
-      window.cancelAnimationFrame(settle)
+    const choose = (index: number) => {
+      chosen = clamp(index, 0, LAST)
+      writeSession(SAVED, String(chosen))
+      wake()
     }
-  }, [still])
 
-  const show = useCallback(
-    (index: number) => {
-      const element = section.current
-      if (!element || still) return
+    go.current = (index) => {
+      if (swipe) return choose(index)
       const top = element.getBoundingClientRect().top + window.scrollY
       const track = element.offsetHeight - window.innerHeight
       const progress = HOLD + (1 - 2 * HOLD) * (clamp(index, 0, LAST) / LAST)
       window.scrollTo({ top: top + track * progress, behavior: 'smooth' })
+    }
+
+    // ---- the finger ----
+    // one gesture goes at most one record away from the one it started on
+    type Point = { x: number; time: number }
+    let finger: { id: number; x: number; y: number; from: number; home: number; trail: Point[]; moving: boolean } | null = null
+
+    const down = (event: PointerEvent) => {
+      dragged.current = false
+      if (!event.isPrimary || event.button !== 0) return
+      const from = position ?? chosen
+      finger = { id: event.pointerId, x: event.clientX, y: event.clientY, from, home: Math.round(from), trail: [{ x: event.clientX, time: event.timeStamp }], moving: false }
+    }
+    const move = (event: PointerEvent) => {
+      if (!finger || event.pointerId !== finger.id) return
+      const dx = event.clientX - finger.x
+      if (!finger.moving) {
+        // an up or down movement belongs to the page
+        if (Math.abs(dx) < SLOP || Math.abs(dx) < Math.abs(event.clientY - finger.y)) return
+        finger.moving = true
+        dragged.current = true
+        shelf.setPointerCapture(event.pointerId)
+      }
+      finger.trail.push({ x: event.clientX, time: event.timeStamp })
+      while (finger.trail.length > 1 && event.timeStamp - finger.trail[0].time > RECENT) finger.trail.shift()
+      let next = clamp(finger.from - dx / (width * REACH), finger.home - 1, finger.home + 1)
+      // resistance past the two ends
+      if (next < 0) next *= 0.3
+      if (next > LAST) next = LAST + (next - LAST) * 0.3
+      chosen = next
+      position = next
+      paint(next)
+    }
+    const release = (event: PointerEvent) => {
+      if (!finger || event.pointerId !== finger.id) return
+      const { moving, trail, home, x } = finger
+      finger = null
+      if (!moving) return
+      // speed over the last moments only: a finger that stopped before lifting did not flick
+      const since = trail.find((point) => event.timeStamp - point.time <= RECENT)
+      const speed = since && event.timeStamp > since.time ? (event.clientX - since.x) / (event.timeStamp - since.time) : 0
+      const at = position ?? chosen
+      const travel = event.clientX - x
+      const step = Math.abs(travel) > COMMIT ? -Math.sign(travel) : 0
+      const aim = speed < -FLICK ? Math.floor(at) + 1 : speed > FLICK ? Math.ceil(at) - 1 : home + step
+      choose(clamp(aim, home - 1, home + 1))
+    }
+
+    reset()
+    // the saved scroll position is restored after mounting
+    const settle = window.requestAnimationFrame(reset)
+    window.addEventListener('resize', reset)
+    if (swipe) {
+      shelf.addEventListener('pointerdown', down)
+      shelf.addEventListener('pointermove', move)
+      shelf.addEventListener('pointerup', release)
+      shelf.addEventListener('pointercancel', release)
+    } else window.addEventListener('scroll', wake, { passive: true })
+    return () => {
+      go.current = () => {}
+      window.removeEventListener('resize', reset)
+      window.removeEventListener('scroll', wake)
+      shelf.removeEventListener('pointerdown', down)
+      shelf.removeEventListener('pointermove', move)
+      shelf.removeEventListener('pointerup', release)
+      shelf.removeEventListener('pointercancel', release)
+      window.cancelAnimationFrame(frame)
+      window.cancelAnimationFrame(settle)
+    }
+  }, [still, swipe])
+
+  const onClick = useCallback(
+    (event: MouseEvent, index: number) => {
+      if (!swipe) return
+      if (dragged.current) {
+        event.preventDefault()
+        dragged.current = false
+      } else if (index !== active && event.detail > 0) {
+        // a tap on a record at the side brings it to the front first
+        event.preventDefault()
+        go.current(index)
+      }
     },
-    [still],
+    [swipe, active],
   )
 
   const current = SHOWCASE[active]
@@ -160,6 +256,7 @@ export function Records() {
       ref={section}
       className="records"
       style={{ '--count': SHOWCASE.length } as CSSProperties}
+      data-swipe={swipe || undefined}
       data-offscreen={offscreen || undefined}
       aria-labelledby="records-title"
     >
@@ -169,7 +266,7 @@ export function Records() {
           <p>Redesign of album cover arts for Brazilian underground bands</p>
         </div>
 
-        <ul className="records__stage">
+        <ul ref={stage} className="records__stage" onDragStart={(event) => event.preventDefault()}>
           {SHOWCASE.map((album, index) => (
             <li
               key={album.slug}
@@ -182,8 +279,9 @@ export function Records() {
               <Link
                 to={`/work/album-covers?piece=${album.slug}`}
                 aria-label={`${album.band}, ${album.title}`}
+                onClick={(event) => onClick(event, index)}
                 // keyboard focus brings the record to the front
-                onFocus={(event) => event.currentTarget.matches(':focus-visible') && show(index)}
+                onFocus={(event) => event.currentTarget.matches(':focus-visible') && go.current(index)}
               >
                 <span className="record__disc" aria-hidden="true">
                   <span className={`record__vinyl record__vinyl--${album.vinyl}`}>
@@ -206,17 +304,9 @@ export function Records() {
             )}
           </p>
           {!still && (
-            <div className="records__controls">
-              <button type="button" className="round" onClick={() => show(active - 1)} disabled={active === 0} aria-label="Previous record">
-                <Arrow back />
-              </button>
-              <span className="records__count">
-                {active + 1} / {SHOWCASE.length}
-              </span>
-              <button type="button" className="round" onClick={() => show(active + 1)} disabled={active === LAST} aria-label="Next record">
-                <Arrow />
-              </button>
-            </div>
+            <p className="records__count">
+              {active + 1} / {SHOWCASE.length}
+            </p>
           )}
           <Link to="/work/album-covers" className="pill pill--cream records__all">
             See all album covers

@@ -1168,21 +1168,21 @@ a.pill:hover {
     transform: rotate(1turn);
   }
 }
-.round {
+.records__foot {
   display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--cream);
-  border-radius: 50%;
-  transition: background-color 0.2s;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 32px;
 }
-.round:hover:not(:disabled) {
-  background: var(--red);
+.records__caption {
+  display: grid;
+  min-height: 4.6em;
+  align-content: end;
 }
-.round:disabled {
-  opacity: 0.35;
-  cursor: default;
+.records__band {
+  font-family: var(--display);
+  font-size: clamp(24px, 2.8vw, 40px);
+  line-height: 1.15;
 }
 .records__count {
   min-width: 4ch;
@@ -1191,6 +1191,32 @@ a.pill:hover {
 }
 .records__all {
   justify-self: end;
+}
+
+/* phones and touch screens: one screen tall, dragged sideways, the page scrolls past */
+.records[data-swipe] {
+  height: auto;
+}
+.records[data-swipe] .records__pin {
+  position: relative;
+  height: clamp(360px, 100svh, 780px);
+  padding-block: 56px 36px;
+}
+.records[data-swipe] .records__stage {
+  /* up and down stays with the page, sideways belongs to the shelf */
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+}
+.records[data-swipe] .records__stage:active {
+  cursor: grabbing;
+}
+.records[data-swipe] .record a {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.records[data-swipe] img {
+  -webkit-user-drag: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1455,6 +1481,9 @@ a.pill:hover {
 @media (max-height: 640px) {
   .records__pin {
     padding-block: 80px 16px;
+  }
+  .records[data-swipe] .records__pin {
+    padding-block: 24px 16px;
   }
   .records__head h2 {
     font-size: 28px;
