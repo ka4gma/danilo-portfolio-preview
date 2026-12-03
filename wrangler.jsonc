@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "danilo-portfolio-preview",
+  "compatibility_date": "2026-12-01",
+  // static site only: the built files in dist/, no Worker script
+  "assets": {
+    "directory": "./dist",
+    // the router uses #/ addresses, so a missing file is a real 404, never index.html
+    "not_found_handling": "404-page"
+  }
+}
