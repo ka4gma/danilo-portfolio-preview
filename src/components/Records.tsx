@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
-import { Link } from 'react-router'
-import { findCover } from '../data'
+import { Link, useNavigate } from 'react-router'
+import { CREATED as SHOWCASE } from '../data'
 import { readSession, useMedia, writeSession } from '../hooks'
-import { Torn } from './pieces'
-
-/** The albums on show, each with a pressing colour from the identity that sets off its artwork. */
-const SHOWCASE = [
-  ['surra', 'cream'],
-  ['facada', 'green'],
-  ['garage-fuzz', 'red'],
-  ['huey', 'black'],
-  ['bayside-kings', 'cream'],
-].map(([slug, vinyl]) => ({ ...findCover(slug), vinyl }))
+import { useAlbumPlayer } from './useAlbumPlayer'
 
 const LAST = SHOWCASE.length - 1
 
@@ -30,6 +21,14 @@ const RECENT = 100
 /** A slower drag still moves on once the finger has travelled this far, in pixels. */
 const COMMIT = 48
 const SAVED = 'df-record'
+/** how long a click waits to see whether a second one follows */
+const DOUBLE = 280
+/** how the music is started: a button under each cover, a double click on the disc, or both (`?play=botao|duplo`) */
+const MODE = (() => {
+  const asked = new URLSearchParams(window.location.search).get('play')
+  return asked === 'botao' || asked === 'duplo' ? asked : 'ambos'
+})()
+const TRACKS = SHOWCASE.map((album) => album.audio)
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -63,6 +62,11 @@ export function Records() {
   const go = useRef<(index: number) => void>(() => {})
   /** the click that ends a drag must not open a record */
   const dragged = useRef(false)
+  const navigate = useNavigate()
+  const player = useAlbumPlayer(TRACKS)
+  const wait = useRef(0)
+  const last = useRef({ index: -1, time: 0 })
+  useEffect(() => () => window.clearTimeout(wait.current), [])
 
   // discs only turn while the shelf can be seen
   useEffect(() => {
@@ -236,17 +240,33 @@ export function Records() {
 
   const onClick = useCallback(
     (event: MouseEvent, index: number) => {
-      if (!swipe) return
-      if (dragged.current) {
-        event.preventDefault()
-        dragged.current = false
-      } else if (index !== active && event.detail > 0) {
-        // a tap on a record at the side brings it to the front first
-        event.preventDefault()
-        go.current(index)
+      if (swipe) {
+        if (dragged.current) {
+          event.preventDefault()
+          dragged.current = false
+          return
+        }
+        if (index !== active && event.detail > 0) {
+          // a tap on a record at the side brings it to the front first
+          event.preventDefault()
+          go.current(index)
+          return
+        }
       }
+      // a record without a track just opens
+      if (!SHOWCASE[index].audio) return
+      if (MODE === 'botao' || event.detail === 0) return
+      // a double click plays the record; a single one opens it once no second click follows
+      event.preventDefault()
+      window.clearTimeout(wait.current)
+      // own timing: touch screens do not always report a click count above 1
+      const now = performance.now()
+      const second = event.detail > 1 || (last.current.index === index && now - last.current.time < DOUBLE)
+      last.current = second ? { index: -1, time: 0 } : { index, time: now }
+      if (second) player.toggle(index)
+      else wait.current = window.setTimeout(() => navigate(SHOWCASE[index].to), DOUBLE)
     },
-    [swipe, active],
+    [swipe, active, navigate, player],
   )
 
   const current = SHOWCASE[active]
@@ -262,8 +282,8 @@ export function Records() {
     >
       <div className="records__pin">
         <div className="records__head wrap">
-          <h2 id="records-title">Album covers</h2>
-          <p>Redesign of album cover arts for Brazilian underground bands</p>
+          <h2 id="records-title">Design de Álbuns</h2>
+          <p>artwork cover design</p>
         </div>
 
         <ul ref={stage} className="records__stage" onDragStart={(event) => event.preventDefault()}>
@@ -275,9 +295,10 @@ export function Records() {
               }}
               className="record"
               data-active={still || index === active || undefined}
+              data-playing={player.playing === index || undefined}
             >
               <Link
-                to={`/work/album-covers?piece=${album.slug}`}
+                to={album.to}
                 aria-label={`${album.band}, ${album.title}`}
                 onClick={(event) => onClick(event, index)}
                 // keyboard focus brings the record to the front
@@ -290,30 +311,44 @@ export function Records() {
                 </span>
                 <img className="record__sleeve" {...album.image} sizes="min(62vw, 46vh, 520px)" alt="" loading="lazy" decoding="async" />
               </Link>
+              {MODE !== 'duplo' && album.audio && (
+                <button
+                  type="button"
+                  className="btn98 record__play"
+                  aria-pressed={player.playing === index}
+                  aria-label={`${player.playing === index ? 'Pausar' : 'Tocar'} ${album.band}, ${album.title}`}
+                  onClick={() => player.toggle(index)}
+                >
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+                    {player.playing === index ? <path d="M2 1h3v10H2zM7 1h3v10H7z" /> : <path d="M2 1l9 5-9 5z" />}
+                  </svg>
+                  {player.playing === index ? 'pausar' : 'tocar'}
+                </button>
+              )}
             </li>
           ))}
         </ul>
 
         <div className="records__foot wrap">
           <p className="records__caption">
-            <span className="records__band">{still ? 'Five of the covers' : current.band}</span>
+            <span className="records__band">{still ? 'Capas criadas' : current.band}</span>
             {!still && (
               <span>
                 {current.title} · {current.genre}
               </span>
             )}
           </p>
+          {MODE !== 'botao' && (still || current.audio) && <p className="records__hint">{touch ? 'toque duas vezes no disco para tocar' : 'clique duas vezes no disco para tocar'}</p>}
           {!still && (
             <p className="records__count">
-              {active + 1} / {SHOWCASE.length}
+              <strong>{active + 1}</strong> / {SHOWCASE.length}
             </p>
           )}
-          <Link to="/work/album-covers" className="pill pill--cream records__all">
-            See all album covers
+          <Link to="/pastas/albuns" className="btn98 records__all">
+            veja mais
           </Link>
         </div>
       </div>
-      <Torn side="bottom" seed={83} tone="black" />
     </section>
   )
 }

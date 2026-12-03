@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { art } from '../data'
-import { Instagram } from './pieces'
+import { ContactLinks } from './pieces'
 
 export function scrollToContact() {
   const footer = document.getElementById('contact')
@@ -58,7 +57,7 @@ export function Header({ home, mobile, onMenu }: { home: boolean; mobile: boolea
   return (
     <header className="header" data-path={location.pathname}>
       <Link to="/" className="header__brand">
-        {mobile ? <img src={art('wordmark-line')} width={190} height={19} alt="Danilo Ferreira — home" /> : 'Danilo Ferreira'}
+        <span aria-label="acima.co — home">acima.co</span>
       </Link>
       {mobile ? (
         menuButton
@@ -92,7 +91,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
     <dialog ref={dialog} className="menu" onClose={onClose} aria-label="Menu">
       <div className="menu__bar">
         <Link to="/" className="menu__brand" onClick={onClose}>
-          <img src={art('wordmark-line')} width={190} height={19} alt="Danilo Ferreira — home" />
+          <span aria-label="acima.co — home">acima.co</span>
         </Link>
         <button ref={close} type="button" className="menu-button" onClick={onClose} aria-label="Close menu">
           <Burger />
@@ -119,7 +118,7 @@ export function Footer() {
     <footer className="footer" id="contact" tabIndex={-1}>
       <div className="wrap">
         <h2 className="footer__title">Let’s talk</h2>
-        <Instagram className="pill pill--cream pill--large" />
+        <ContactLinks />
         <div className="footer__base">
           <span>Danilo Ferreira — graphic designer</span>
           <span>São Paulo, Brazil — since 2023</span>

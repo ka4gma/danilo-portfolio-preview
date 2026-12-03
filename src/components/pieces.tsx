@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react'
-import { art, findCover, HANDLE, INSTAGRAM_URL, MERCH, POSTER } from '../data'
+import { art, asset, findCover, findProject, EMAIL, HANDLE, INSTAGRAM_URL, METAL_PUNK, WHATSAPP } from '../data'
 
 /** a real piece: the poster, a merch photo ("merch:slug") or an album cover by slug */
 const workImage = (work: string) => {
-  if (work === 'poster') return POSTER.image
-  if (work.startsWith('merch:')) return MERCH.find((item) => item.slug === work.slice(6))!.shots[0].image
+  if (work === 'poster') return METAL_PUNK.poster.image
+  if (work.startsWith('merch:')) return findProject(work.slice(6)).card
   return findCover(work).image
 }
 
@@ -76,16 +76,6 @@ export function Piece({ spec, stage, box, lazy }: { spec: PieceSpec; stage: [num
   )
 }
 
-export function Collage({ pieces, stage, box, className = '' }: { pieces: PieceSpec[]; stage: [number, number]; box: string; className?: string }) {
-  return (
-    <div className={`collage ${className}`} style={{ aspectRatio: `${stage[0]} / ${stage[1]}` }} aria-hidden="true">
-      {pieces.map((spec, index) => (
-        <Piece key={index} spec={spec} stage={stage} box={box} lazy />
-      ))}
-    </div>
-  )
-}
-
 /** Deterministic torn-paper edge, seeded so it never changes between renders. */
 function tornPath(width: number, height: number, seed: number, amplitude: number, side: 'top' | 'bottom') {
   let state = seed
@@ -131,6 +121,26 @@ export function Wordmark({ stacked }: { stacked: boolean }) {
       <img className="wordmark__first" src={art('wordmark-danilo')} alt="" />
       <img className="wordmark__last" src={art('wordmark-ferreira')} alt="" />
     </span>
+  )
+}
+
+/** The logo of the Home and the folders: the blackletter D with the name. */
+export function Logo() {
+  return <img className="logo" src={asset('art/wordmark-logo.webp')} width={1000} height={367} alt="Danilo Ferreira" fetchPriority="high" />
+}
+
+/** the three ways to reach him: Instagram, WhatsApp and e-mail, each a pill */
+export function ContactLinks() {
+  return (
+    <div className="contact-links">
+      <Instagram className="pill pill--cream pill--large" />
+      <a className="pill pill--cream pill--large" href={WHATSAPP.url} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${WHATSAPP.label}, opens in a new tab`}>
+        whatsapp {WHATSAPP.label}
+      </a>
+      <a className="pill pill--cream pill--large" href={`mailto:${EMAIL}`}>
+        {EMAIL}
+      </a>
+    </div>
   )
 }
 

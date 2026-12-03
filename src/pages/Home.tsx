@@ -1,84 +1,149 @@
-import { Link } from 'react-router'
-import { Collage, Instagram, Torn, Wordmark, type PieceSpec } from '../components/pieces'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
+import { Instagram, Logo } from '../components/pieces'
 import { Records } from '../components/Records'
-import { BIO_EN, MERCH, POSTER, PROJECTS } from '../data'
-import { useIsMobile, useTitle } from '../hooks'
+import { CoverWall } from '../components/CoverWall'
+import { Zine } from '../components/Zine'
+import { FOLDERS, IDENTITY_PIECES, REDESIGN_PIECES, RACK, STUDIES, WALL } from '../data'
+import { useTitle } from '../hooks'
 
-const DESKTOP: PieceSpec[] = [
-  { kind: 'work', work: 'rot', x: 636, y: 354, w: 264, r: -4, shadow: [10, 17, 30, 0.4] },
-  { kind: 'work', work: 'manger-cadavre', x: 478, y: 192, w: 286, r: 5, shadow: [11, 23, 40, 0.4] },
-  { kind: 'work', work: 'zander', x: 200, y: 246, w: 332, r: -7, shadow: [15, 27, 48, 0.45] },
-  { kind: 'tape', tape: 'red', x: 62, y: 90, w: 116, r: -34 },
-]
+const PASTED = ['valhalla', 'riffs-de-resistencia', 'pohjasakka', 'metal-punk-madness-4'].map((slug) => WALL.find((spot) => spot.slug === slug)!.sheets[0].image)
+const TILTS = ['-4deg', '3deg', '2deg', '-3deg']
+const MERCH = ['garage-fuzz', 'guarda-florestal', 'imundo', 'rot-organic'].map((slug) => RACK.find((piece) => piece.slug === slug)!.views[0].image)
 
-const MOBILE: PieceSpec[] = [
-  { kind: 'work', work: 'rot', x: 290, y: 176, w: 168, r: 7, shadow: [8, 15, 28, 0.4] },
-  { kind: 'work', work: 'zander', x: 128, y: 150, w: 216, r: -7, shadow: [10, 18, 34, 0.4] },
-  { kind: 'tape', tape: 'red', x: 42, y: 52, w: 72, r: -36 },
-]
+const place = (index: number, extra: Record<string, string> = {}) => ({ '--i': index, ...extra }) as CSSProperties
 
-/** [phone, desktop] widths of the highlight slots, for picking image files */
-const SLOTS = [
-  ['calc(100vw - 32px)', 'min(45vw, 648px)'],
-  ['76vw', 'min(40vw, 576px)'],
-  ['84vw', 'min(40vw, 576px)'],
-]
+/** One full screen for a folder: its name, the way into it and a piece that moves when it arrives. */
+function Screen({ id, tone, children }: { id: string; tone: 'red' | 'black' | 'green' | 'cream'; children: ReactNode }) {
+  const folder = FOLDERS.find((item) => item.id === id)!
+  const section = useRef<HTMLElement>(null)
+  const [seen, setSeen] = useState(false)
 
-/* album covers have their own showcase above */
-const HIGHLIGHTS = [
-  { to: '/work/metal-punk-madness-4', title: PROJECTS[1].title, detail: 'Event poster', image: POSTER.image },
-  ...MERCH.map((item) => ({ to: `/work/${item.slug}`, title: item.title, detail: item.piece, image: item.shots[0].image })),
-]
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 })
+    observer.observe(section.current!)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section ref={section} id={id} className={`faixa faixa--${tone}${seen ? ' in' : ''}`} aria-labelledby={`${id}-title`}>
+      <div>
+        <h2 id={`${id}-title`}>{folder.name}</h2>
+        <p className="faixa__en">{folder.en}</p>
+        <Link to={`/pastas/${id}`} className="btn98">
+          veja mais
+        </Link>
+      </div>
+      <div className="faixa__art">{children}</div>
+    </section>
+  )
+}
+
+/** the folders that have a screen of their own on the Home */
+const ON_HOME = ['albuns', 'redesign', 'cartazes', 'merch', 'estudos', 'identidade']
+const STOPS = [...ON_HOME.map((id) => ({ id, name: FOLDERS.find((folder) => folder.id === id)!.name }))]
+
+const show = (id: string, behavior: ScrollBehavior) => document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' })
+
+/** Squares at the side: jump to a screen, and see which one is showing. */
+function Dots() {
+  const [current, setCurrent] = useState('albuns')
+
+  useEffect(() => {
+    // whichever screen crosses the middle of the window is the current one
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && setCurrent(entry.target.id)), { rootMargin: '-50% 0px -49% 0px' })
+    STOPS.forEach((stop) => observer.observe(document.getElementById(stop.id)!))
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <nav className="dots" aria-label="Seções">
+      {STOPS.map((stop) => (
+        <button
+          key={stop.id}
+          type="button"
+          aria-current={current === stop.id ? 'true' : undefined}
+          onClick={() => show(stop.id, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')}
+        >
+          <span>{stop.name}</span>
+          <i />
+        </button>
+      ))}
+    </nav>
+  )
+}
 
 export function Home() {
   useTitle('Home')
-  const mobile = useIsMobile()
+  const location = useLocation()
+  const asked = (location.state as { section?: string } | null)?.section
+
+  // closing a folder lands back on its screen
+  useEffect(() => {
+    if (asked) show(asked, 'instant')
+  }, [asked, location.key])
+
   return (
     <div className="home grain">
-      <section className="hero wrap">
-        <h1>
-          <Wordmark stacked={mobile} />
-        </h1>
-        <div className="hero__info">
-          <span className="hero__role">graphic designer</span>
-          <span className="hero__place">São Paulo, Brazil — since 2023</span>
-          <Instagram className="hero__handle handle-link" />
-        </div>
-      </section>
-
-      <section className="paper home-about" aria-labelledby="hello">
-        <Torn side="top" seed={31} />
-        <div className="wrap home-about__grid">
-          <div className="home-about__text">
-            <h2 id="hello">Hey, I’m Danilo…</h2>
-            {BIO_EN.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
+      <section id="inicio" className="hero wrap">
+        <div className="hero__name">
+          <h1>
+            <Logo />
+          </h1>
+          <div className="hero__info">
+            <span className="hero__role">graphic designer</span>
+            <span className="hero__place">São Paulo, Brazil — since 2023</span>
+            <Instagram className="hero__handle handle-link" />
           </div>
-          <Collage className="home-about__collage" pieces={mobile ? MOBILE : DESKTOP} stage={mobile ? [390, 300] : [780, 500]} box={mobile ? 'min(92vw, 460px)' : 'min(52vw, 760px)'} />
+          <nav className="hero__index" aria-label="Pastas">
+            {ON_HOME.map((id) => (
+              <button key={id} type="button" onClick={() => show(id, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')}>
+                {FOLDERS.find((folder) => folder.id === id)!.name}
+              </button>
+            ))}
+            <Link to="/about">sobre</Link>
+          </nav>
         </div>
-        <Torn side="bottom" seed={47} />
+        <div id="albuns" className="hero__records">
+          <Records />
+        </div>
       </section>
 
-      <Records />
+      <Screen id="redesign" tone="black">
+        <CoverWall pieces={REDESIGN_PIECES} label="Redesign de capas" />
+      </Screen>
 
-      <section className="selected wrap" aria-labelledby="selected">
-        <h2 id="selected">Selected work</h2>
-        <ul className="selected__list">
-          {HIGHLIGHTS.map((item, index) => (
-            <li key={item.to} className={`feature feature--${index + 1}`}>
-              <Link to={item.to}>
-                <img {...item.image} sizes={`(max-width: 899px) ${SLOTS[index][0]}, ${SLOTS[index][1]}`} alt="" loading="lazy" />
-                <span className="feature__title">{item.title}</span>
-                <span className="feature__area">{item.detail}</span>
-              </Link>
-            </li>
+      <Screen id="cartazes" tone="green">
+        <div className="paste-wall" aria-hidden="true">
+          {PASTED.map((image, index) => (
+            <span key={image.src} style={place(index, { '--tilt': TILTS[index] })}>
+              <img {...image} sizes="(max-width: 899px) 40vw, 280px" alt="" loading="lazy" />
+              <i className="tape tape--red" />
+            </span>
           ))}
-        </ul>
-        <Link to="/work" className="pill pill--cream">
-          See all work
-        </Link>
-      </section>
+        </div>
+      </Screen>
+
+      <Screen id="merch" tone="cream">
+        <div className="paste-wall" aria-hidden="true">
+          {MERCH.map((image, index) => (
+            <span key={image.src} style={place(index, { '--tilt': TILTS[(index + 2) % 4] })}>
+              <img {...image} sizes="(max-width: 899px) 40vw, 280px" alt="" loading="lazy" />
+              <i className="tape tape--red" />
+            </span>
+          ))}
+        </div>
+      </Screen>
+
+      <Screen id="estudos" tone="red">
+        <Zine items={STUDIES} />
+      </Screen>
+
+      <Screen id="identidade" tone="black">
+        <CoverWall pieces={IDENTITY_PIECES} label="Identidade visual" columns={2} />
+      </Screen>
+
+      <Dots />
     </div>
   )
 }

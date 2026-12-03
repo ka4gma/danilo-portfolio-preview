@@ -1,8 +1,8 @@
-import { Instagram } from '../components/pieces'
+import { ContactLinks } from '../components/pieces'
 import { useTitle } from '../hooks'
 
 export function Contact() {
-  useTitle('Contact')
+  useTitle('Contact', 'Contact Danilo Ferreira for album art, posters, merch and visual identity: Instagram, WhatsApp or e-mail.')
   return (
     <section className="contact">
       <div className="wrap">
@@ -10,7 +10,7 @@ export function Contact() {
           Let’s <br />
           talk
         </h1>
-        <Instagram className="pill pill--cream pill--large" />
+        <ContactLinks />
         <p className="contact__signature">
           Danilo Ferreira — graphic designer
           <br />

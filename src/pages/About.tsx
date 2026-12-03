@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Torn } from '../components/pieces'
 import { Stage } from '../components/Stage'
-import { BIO_EN, BIO_PT, COVERS, findCover, MERCH, POSTER, type Picture } from '../data'
+import { BIO_EN, BIO_PT, FOLDERS, PORTRAIT, type Folder, type Picture } from '../data'
 import { useTitle } from '../hooks'
 
 const LANGUAGES = {
@@ -12,33 +12,26 @@ const LANGUAGES = {
 
 type Language = keyof typeof LANGUAGES
 
-/** The three kinds of work on show, each opening its filter in the gallery. */
-const AREAS: { slug: string; name: string; count: number; images: Picture[] }[] = [
-  { slug: 'album-covers', name: 'Album covers', count: COVERS.length, images: ['facada', 'huey', 'nevare', 'john-wayne'].map((slug) => findCover(slug).image) },
-  { slug: 'event-posters', name: 'Event posters', count: 1, images: [POSTER.image] },
-  { slug: 'merch', name: 'Merch', count: MERCH.length, images: [MERCH[1].shots[0].image] },
-]
-
-const featured = findCover('xico-picadinho')
+/** the folders of the work, each shown by a few of its pieces */
+const picturesOf = (folder: Folder): Picture[] => {
+  const all = folder.subs.length ? folder.subs.map((item) => item.items[0].image) : folder.items.map((item) => item.image)
+  return folder.id === 'redesign' ? all.slice(0, 4) : all.slice(0, 1)
+}
 
 export function About() {
-  useTitle('About')
+  useTitle('About', 'About Danilo Ferreira, graphic designer based in São Paulo, Brazil, working since 2023 with a strong focus on music, publishing and independent businesses.')
   const [language, setLanguage] = useState<Language>('en')
   const text = LANGUAGES[language]
   const [lead, ...rest] = text.bio
 
   return (
-    <div className="about">
+    <div className="about grain">
       <Stage />
 
       <section className="about__intro wrap" aria-labelledby="hello">
         <figure className="about__figure">
-          <Link to={`/work/album-covers?piece=${featured.slug}`}>
-            <img {...featured.image} sizes="(max-width: 899px) min(80vw, 420px), min(38vw, 540px)" alt={featured.alt} loading="lazy" />
-          </Link>
-          <figcaption>
-            {featured.band} · {featured.title}
-          </figcaption>
+          <img {...PORTRAIT} sizes="(max-width: 899px) min(86vw, 420px), min(38vw, 540px)" alt="Danilo Ferreira sitting on a white step, wearing a cap and a black t-shirt" loading="lazy" />
+          <figcaption>Danilo Ferreira</figcaption>
         </figure>
 
         <div className="about__copy">
@@ -71,25 +64,19 @@ export function About() {
         <div className="wrap">
           <h2 id="does">Where the work goes</h2>
           <ul className="areas">
-            {AREAS.map((area) => {
-              const grid = area.images.length > 1
+            {FOLDERS.map((folder) => {
+              const images = picturesOf(folder)
+              const grid = images.length > 1
               return (
-                <li key={area.slug} className={grid ? 'areas__covers' : undefined}>
-                  <Link to={`/work?area=${area.slug}`}>
+                <li key={folder.id}>
+                  <Link to={`/pastas/${folder.id}`}>
                     <span className={grid ? 'areas__art areas__art--grid' : 'areas__art'}>
-                      {area.images.map((image) => (
-                        <img
-                          key={image.src}
-                          {...image}
-                          sizes={grid ? '(max-width: 899px) 45vw, min(18vw, 250px)' : '(max-width: 899px) 45vw, min(30vw, 400px)'}
-                          alt=""
-                          loading="lazy"
-                        />
+                      {images.map((image) => (
+                        <img key={image.src} {...image} sizes={grid ? '(max-width: 899px) 22vw, 100px' : '(max-width: 899px) 45vw, 200px'} alt="" loading="lazy" />
                       ))}
                     </span>
                     <span className="areas__label">
-                      <span className="areas__name">{area.name}</span>
-                      <span className="areas__count">{String(area.count).padStart(2, '0')}</span>
+                      <span className="areas__name">{folder.en}</span>
                     </span>
                   </Link>
                 </li>
