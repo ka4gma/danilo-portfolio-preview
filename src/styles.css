@@ -2113,6 +2113,10 @@ a.pill--black:hover {
   mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
   mask-composite: intersect;
 }
+/* the clip's first frame is black: show the video only once a later frame is painted (Intro.tsx) */
+.intro__motion video:not([data-lit]) {
+  opacity: 0;
+}
 /* ---------- about opening: the assembly ---------- */
 .stage {
   display: flex;
